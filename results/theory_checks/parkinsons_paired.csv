@@ -1,0 +1,35 @@
+setting,comparison,metric,mean_diff,n,p_t
+tilt:0,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),coverage,0.2452,1000,0.0
+tilt:0,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),volume_median,5.8185,1000,0.0
+tilt:0,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",coverage,1.2249,1000,0.0
+tilt:0,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",volume_median,2499640.4414,1000,0.0504
+tilt:0,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),coverage,-0.0829,1000,0.0703
+tilt:0,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),volume_median,-306.0088,1000,0.0
+tilt:4,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),coverage,1.6425,1000,0.0
+tilt:4,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),volume_median,543561.9819,996,0.1393
+tilt:4,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",coverage,2.139,1000,0.0
+tilt:4,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",volume_median,40438168.8133,1000,0.0737
+tilt:4,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),coverage,0.0874,1000,0.0553
+tilt:4,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),volume_median,-971.6779,1000,0.0
+tilt:7,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),coverage,2.7988,1000,0.0
+tilt:7,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),volume_median,3558723.9632,869,0.0421
+tilt:7,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",coverage,1.3671,1000,0.0
+tilt:7,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",volume_median,44390016.0356,1000,0.0549
+tilt:7,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),coverage,0.368,1000,0.0
+tilt:7,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),volume_median,33419506.2153,1000,0.3117
+patient:age,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),coverage,4.8258,1000,0.0
+patient:age,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),volume_median,985848177.2472,837,0.2134
+patient:age,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",coverage,-3.417,1000,0.0
+patient:age,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",volume_median,7462998054235.09,1000,0.3073
+patient:age,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),coverage,1.288,1000,0.0
+patient:age,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),volume_median,20400491018345.29,1000,0.2797
+patient:age,"Deep-LocalCov + EUc, patient resampling - Deep-LocalCov + EUc (ours)",coverage,17.2162,1000,0.0
+patient:age,"Deep-LocalCov + EUc, patient resampling - Deep-LocalCov + EUc (ours)",volume_median,150028619428.9255,1000,0.0164
+patient:sex,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),coverage,7.9181,1000,0.0
+patient:sex,Deep-LocalCov + WCP-max - Deep-LocalCov + WCP (ours),volume_median,3521.9593,215,0.019
+patient:sex,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",coverage,-2.3495,1000,0.0
+patient:sex,"Deep-LocalCov + WCP, cross-fit ratio - Deep-LocalCov + WCP (ours)",volume_median,2151759879.3692,1000,0.049
+patient:sex,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),coverage,1.5397,1000,0.0
+patient:sex,Deep-LocalCov + EUc-shrink - Deep-LocalCov + EUc (ours),volume_median,4.165015956425321e+35,1000,0.3139
+patient:sex,"Deep-LocalCov + EUc, patient resampling - Deep-LocalCov + EUc (ours)",coverage,6.9455,1000,0.0
+patient:sex,"Deep-LocalCov + EUc, patient resampling - Deep-LocalCov + EUc (ours)",volume_median,-3.825253013941854e+33,1000,0.3483

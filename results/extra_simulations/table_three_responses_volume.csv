@@ -1,0 +1,11 @@
+method,0.0,0.5,1.0,1.5
+Deep-LocalCov,323.1,324.44,329.93,340.62
+Deep-LocalCov + EUc (ours),320.03,353.26,444.89,579.47
+Deep-LocalCov + EUc-shrink,312.28,343.33,429.06,546.26
+Deep-LocalCov + WCP (ours),323.71,360.77,480.66,718.66
+"Deep-LocalCov + WCP, cross-fit ratio",328.33,363.55,483.89,714.95
+"Deep-LocalCov + WCP, oracle r",323.1,361.22,484.14,703.14
+Deep-LocalCov + WCP-max,323.78,380.44,580.64,1247.57
+"Deep-LocalCov + WCP-max, clipped 99%",323.76,364.05,475.51,665.19
+"Deep-LocalCov + WCP-max, cross-fit ratio",330.62,386.23,594.95,1365.83
+"Deep-LocalCov + WCP-max, oracle r",323.1,380.75,584.71,1278.18

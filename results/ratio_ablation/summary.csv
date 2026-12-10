@@ -1,0 +1,148 @@
+setting,variant,method,coverage,coverage_sd,volume,pct_infinite,WSC,ess_cal,n_cal
+patient:age,clip95,Deep-LocalCov,83.69,8.58,928.5,0.0,51.25,333.88,473.39
+patient:age,clip95,Deep-LocalCov + EUc (ours),72.6,9.92,451.87,0.0,34.97,333.88,473.39
+patient:age,clip95,Deep-LocalCov + WCP (ours),81.06,8.25,817.39,0.0,46.79,333.88,473.39
+patient:age,clip95,EUc-LR,89.59,1.9,664.22,0.0,51.67,333.88,473.39
+patient:age,clip95,GRCP + WCP,80.64,11.13,3027.2,0.0,48.61,333.88,473.39
+patient:age,clip95,OTCP + WCP,77.53,11.53,605.15,0.0,44.96,333.88,473.39
+patient:age,clip95,WCP-L2-LR,83.02,5.19,1610.43,0.0,48.04,333.88,473.39
+patient:age,clip99,Deep-LocalCov,83.69,8.58,928.5,0.0,51.25,272.02,473.39
+patient:age,clip99,Deep-LocalCov + EUc (ours),72.63,10.24,467.43,0.0,35.16,272.02,473.39
+patient:age,clip99,Deep-LocalCov + WCP (ours),81.32,8.83,827.43,0.0,47.77,272.02,473.39
+patient:age,clip99,EUc-LR,89.66,2.1,664.05,0.0,51.84,272.02,473.39
+patient:age,clip99,GRCP + WCP,81.29,11.12,3096.9,0.0,49.81,272.02,473.39
+patient:age,clip99,OTCP + WCP,77.23,11.51,592.05,0.0,44.64,272.02,473.39
+patient:age,clip99,WCP-L2-LR,83.4,5.4,1628.5,0.0,48.6,272.02,473.39
+patient:age,clipauto,Deep-LocalCov,83.69,8.58,928.5,0.0,51.25,218.31,473.39
+patient:age,clipauto,Deep-LocalCov + EUc (ours),73.34,10.76,479.17,0.0,36.24,218.31,473.39
+patient:age,clipauto,Deep-LocalCov + WCP (ours),82.17,9.68,849.26,0.1,50.4,218.31,473.39
+patient:age,clipauto,EUc-LR,90.12,2.75,669.54,0.0,53.91,218.31,473.39
+patient:age,clipauto,GRCP + WCP,82.3,11.55,3294.85,0.23,52.59,218.31,473.39
+patient:age,clipauto,OTCP + WCP,77.33,11.66,592.05,0.23,45.09,218.31,473.39
+patient:age,clipauto,WCP-L2-LR,84.27,6.22,1658.43,0.1,50.7,218.31,473.39
+patient:age,logistic,Deep-LocalCov,83.69,8.58,928.5,0.0,51.25,171.74,473.39
+patient:age,logistic,Deep-LocalCov + EUc (ours),76.23,13.26,535.0,0.0,43.32,171.74,473.39
+patient:age,logistic,Deep-LocalCov + WCP (ours),83.48,11.25,901.81,0.13,55.0,171.74,473.39
+patient:age,logistic,EUc-LR,93.01,5.01,712.6,0.0,67.19,171.74,473.39
+patient:age,logistic,GRCP + WCP,83.55,12.21,3539.77,0.32,56.21,171.74,473.39
+patient:age,logistic,OTCP + WCP,77.27,12.78,597.77,0.3,45.53,171.74,473.39
+patient:age,logistic,WCP-L2-LR,85.63,7.83,1720.71,0.13,55.22,171.74,473.39
+patient:age,mlp,Deep-LocalCov,83.69,8.58,928.5,0.0,51.25,113.44,473.39
+patient:age,mlp,Deep-LocalCov + EUc (ours),72.78,11.24,397.6,0.0,35.52,113.44,473.39
+patient:age,mlp,Deep-LocalCov + WCP (ours),82.54,8.26,807.4,3.32,51.83,113.44,473.39
+patient:age,mlp,EUc-LR,91.88,3.61,689.52,0.0,60.28,113.44,473.39
+patient:age,mlp,GRCP + WCP,81.77,11.59,3015.46,6.34,53.56,113.44,473.39
+patient:age,mlp,OTCP + WCP,80.13,11.53,632.66,6.5,50.68,113.44,473.39
+patient:age,mlp,WCP-L2-LR,84.32,6.85,1610.64,3.31,52.45,113.44,473.39
+patient:age,ridge10,Deep-LocalCov,83.69,8.58,928.5,0.0,51.25,314.01,473.39
+patient:age,ridge10,Deep-LocalCov + EUc (ours),73.76,10.59,477.93,0.0,36.78,314.01,473.39
+patient:age,ridge10,Deep-LocalCov + WCP (ours),82.26,9.05,845.01,0.0,49.65,314.01,473.39
+patient:age,ridge10,EUc-LR,90.5,3.03,673.67,0.0,55.48,314.01,473.39
+patient:age,ridge10,GRCP + WCP,81.98,11.25,3216.36,0.01,51.43,314.01,473.39
+patient:age,ridge10,OTCP + WCP,77.78,11.39,605.7,0.01,45.41,314.01,473.39
+patient:age,ridge10,WCP-L2-LR,83.98,5.75,1640.47,0.0,49.94,314.01,473.39
+patient:age,ulsif,Deep-LocalCov,83.69,8.58,928.5,0.0,51.25,398.07,473.39
+patient:age,ulsif,Deep-LocalCov + EUc (ours),69.9,10.15,358.82,0.0,31.22,398.07,473.39
+patient:age,ulsif,Deep-LocalCov + WCP (ours),79.97,7.58,757.11,0.0,44.97,398.07,473.39
+patient:age,ulsif,EUc-LR,90.53,2.06,674.61,0.0,53.1,398.07,473.39
+patient:age,ulsif,GRCP + WCP,78.14,12.26,2691.36,0.0,45.15,398.07,473.39
+patient:age,ulsif,OTCP + WCP,77.81,11.63,604.5,0.0,45.21,398.07,473.39
+patient:age,ulsif,WCP-L2-LR,81.69,5.14,1517.12,0.0,46.45,398.07,473.39
+patient:sex,clip95,Deep-LocalCov,87.85,6.42,1007.51,0.0,43.25,160.52,500.74
+patient:sex,clip95,Deep-LocalCov + EUc (ours),85.75,10.37,842.86,0.0,47.3,160.52,500.74
+patient:sex,clip95,Deep-LocalCov + WCP (ours),89.31,7.5,1169.84,0.0,47.74,160.52,500.74
+patient:sex,clip95,EUc-LR,95.93,2.03,809.2,0.0,75.06,160.52,500.74
+patient:sex,clip95,GRCP + WCP,87.5,12.1,5248.28,0.08,54.88,160.52,500.74
+patient:sex,clip95,OTCP + WCP,87.75,13.6,905.41,0.09,63.55,160.52,500.74
+patient:sex,clip95,WCP-L2-LR,92.79,6.24,2775.97,0.0,61.36,160.52,500.74
+patient:sex,clip99,Deep-LocalCov,87.85,6.42,1007.51,0.0,43.25,87.42,500.74
+patient:sex,clip99,Deep-LocalCov + EUc (ours),86.15,11.95,874.48,0.0,50.93,87.42,500.74
+patient:sex,clip99,Deep-LocalCov + WCP (ours),90.42,7.78,1336.78,0.33,52.39,87.42,500.74
+patient:sex,clip99,EUc-LR,96.12,2.55,866.49,0.0,76.17,87.42,500.74
+patient:sex,clip99,GRCP + WCP,90.29,11.69,6781.34,9.78,64.97,87.42,500.74
+patient:sex,clip99,OTCP + WCP,89.78,13.13,1066.7,9.7,68.76,87.42,500.74
+patient:sex,clip99,WCP-L2-LR,93.78,5.89,2990.41,0.39,66.04,87.42,500.74
+patient:sex,clipauto,Deep-LocalCov,87.85,6.42,1007.51,0.0,43.25,87.42,500.74
+patient:sex,clipauto,Deep-LocalCov + EUc (ours),86.15,11.86,880.31,0.0,50.84,87.42,500.74
+patient:sex,clipauto,Deep-LocalCov + WCP (ours),90.42,7.78,1336.78,0.33,52.39,87.42,500.74
+patient:sex,clipauto,EUc-LR,96.16,2.46,869.75,0.0,76.14,87.42,500.74
+patient:sex,clipauto,GRCP + WCP,90.29,11.69,6781.34,9.78,64.97,87.42,500.74
+patient:sex,clipauto,OTCP + WCP,89.78,13.13,1066.7,9.7,68.76,87.42,500.74
+patient:sex,clipauto,WCP-L2-LR,93.78,5.89,2990.41,0.39,66.04,87.42,500.74
+patient:sex,logistic,Deep-LocalCov,87.85,6.42,1007.51,0.0,43.25,21.12,500.74
+patient:sex,logistic,Deep-LocalCov + EUc (ours),89.89,14.19,6852.5,0.0,68.21,21.12,500.74
+patient:sex,logistic,Deep-LocalCov + WCP (ours),91.76,13.43,1881.68,11.32,73.31,21.12,500.74
+patient:sex,logistic,EUc-LR,98.63,6.68,4.190861770815781e+22,0.0,92.92,21.12,500.74
+patient:sex,logistic,GRCP + WCP,90.85,12.61,6453.14,21.35,71.4,21.12,500.74
+patient:sex,logistic,OTCP + WCP,86.71,17.59,895.92,21.37,65.62,21.12,500.74
+patient:sex,logistic,WCP-L2-LR,94.58,10.88,3725.83,11.01,82.79,21.12,500.74
+patient:sex,mlp,Deep-LocalCov,87.85,6.42,1007.51,0.0,43.25,22.66,500.74
+patient:sex,mlp,Deep-LocalCov + EUc (ours),75.67,19.28,586.92,0.0,38.05,22.66,500.74
+patient:sex,mlp,Deep-LocalCov + WCP (ours),93.57,8.69,inf,53.2,75.86,22.66,500.74
+patient:sex,mlp,EUc-LR,94.06,4.38,687.65,0.0,73.02,22.66,500.74
+patient:sex,mlp,GRCP + WCP,94.62,9.11,inf,69.59,83.26,22.66,500.74
+patient:sex,mlp,OTCP + WCP,93.73,10.89,inf,69.52,82.16,22.66,500.74
+patient:sex,mlp,WCP-L2-LR,94.91,7.09,inf,53.1,82.57,22.66,500.74
+patient:sex,ridge10,Deep-LocalCov,87.85,6.42,1007.51,0.0,43.25,108.6,500.74
+patient:sex,ridge10,Deep-LocalCov + EUc (ours),90.94,10.42,1382.77,0.0,65.46,108.6,500.74
+patient:sex,ridge10,Deep-LocalCov + WCP (ours),94.41,9.01,1951.98,5.44,77.55,108.6,500.74
+patient:sex,ridge10,EUc-LR,98.13,6.67,3.966406901926684e+21,0.0,88.73,108.6,500.74
+patient:sex,ridge10,GRCP + WCP,91.91,10.37,6546.87,7.56,72.84,108.6,500.74
+patient:sex,ridge10,OTCP + WCP,88.71,14.73,930.13,7.66,68.15,108.6,500.74
+patient:sex,ridge10,WCP-L2-LR,96.25,7.88,3494.31,5.18,85.47,108.6,500.74
+patient:sex,ulsif,Deep-LocalCov,87.85,6.42,1007.51,0.0,43.25,360.13,500.74
+patient:sex,ulsif,Deep-LocalCov + EUc (ours),80.17,9.41,517.12,0.0,32.61,360.13,500.74
+patient:sex,ulsif,Deep-LocalCov + WCP (ours),87.53,6.93,946.92,0.0,43.74,360.13,500.74
+patient:sex,ulsif,EUc-LR,95.73,1.76,678.69,0.0,73.35,360.13,500.74
+patient:sex,ulsif,GRCP + WCP,86.38,11.04,4195.4,0.0,51.35,360.13,500.74
+patient:sex,ulsif,OTCP + WCP,88.29,12.22,829.02,0.0,63.29,360.13,500.74
+patient:sex,ulsif,WCP-L2-LR,89.67,5.95,2086.6,0.0,52.12,360.13,500.74
+tilt:7,clip95,Deep-LocalCov,87.19,2.42,346.45,0.0,59.43,211.39,500.0
+tilt:7,clip95,Deep-LocalCov + EUc (ours),90.68,2.75,505.28,0.0,67.24,211.39,500.0
+tilt:7,clip95,Deep-LocalCov + WCP (ours),89.89,2.29,410.65,0.0,64.76,211.39,500.0
+tilt:7,clip95,EUc-LR,89.27,1.77,452.07,0.0,62.19,211.39,500.0
+tilt:7,clip95,GRCP + WCP,89.94,3.07,1888.76,0.0,64.34,211.39,500.0
+tilt:7,clip95,OTCP + WCP,90.14,2.98,509.98,0.0,64.98,211.39,500.0
+tilt:7,clip95,WCP-L2-LR,89.83,2.23,1455.07,0.0,64.31,211.39,500.0
+tilt:7,clip99,Deep-LocalCov,87.19,2.42,346.45,0.0,59.43,163.39,500.0
+tilt:7,clip99,Deep-LocalCov + EUc (ours),90.73,2.9,530.96,0.0,67.19,163.39,500.0
+tilt:7,clip99,Deep-LocalCov + WCP (ours),90.54,2.74,428.76,0.0,66.19,163.39,500.0
+tilt:7,clip99,EUc-LR,89.11,1.91,439.38,0.0,62.1,163.39,500.0
+tilt:7,clip99,GRCP + WCP,90.05,3.46,1855.82,0.0,65.0,163.39,500.0
+tilt:7,clip99,OTCP + WCP,89.67,3.15,483.44,0.0,64.49,163.39,500.0
+tilt:7,clip99,WCP-L2-LR,89.57,2.41,1392.02,0.0,64.07,163.39,500.0
+tilt:7,clipauto,Deep-LocalCov,87.19,2.42,346.45,0.0,59.43,121.1,500.0
+tilt:7,clipauto,Deep-LocalCov + EUc (ours),91.42,3.5,613.15,0.0,69.22,121.1,500.0
+tilt:7,clipauto,Deep-LocalCov + WCP (ours),92.31,3.94,467.17,0.4,72.33,121.1,500.0
+tilt:7,clipauto,EUc-LR,89.3,2.0,439.09,0.0,62.38,121.1,500.0
+tilt:7,clipauto,GRCP + WCP,90.59,4.09,1846.83,0.8,68.03,121.1,500.0
+tilt:7,clipauto,OTCP + WCP,89.57,3.41,475.08,0.84,64.53,121.1,500.0
+tilt:7,clipauto,WCP-L2-LR,89.88,2.87,1378.34,0.41,64.93,121.1,500.0
+tilt:7,logistic,Deep-LocalCov,87.19,2.42,346.45,0.0,59.43,107.98,500.0
+tilt:7,logistic,Deep-LocalCov + EUc (ours),91.7,3.86,638.41,0.0,70.16,107.98,500.0
+tilt:7,logistic,Deep-LocalCov + WCP (ours),92.82,4.32,479.91,0.46,74.16,107.98,500.0
+tilt:7,logistic,EUc-LR,89.38,2.18,443.36,0.0,62.48,107.98,500.0
+tilt:7,logistic,GRCP + WCP,90.64,4.3,1836.9,0.92,68.54,107.98,500.0
+tilt:7,logistic,OTCP + WCP,89.43,3.56,469.39,0.97,64.37,107.98,500.0
+tilt:7,logistic,WCP-L2-LR,89.87,3.25,1368.66,0.47,65.21,107.98,500.0
+tilt:7,mlp,Deep-LocalCov,87.19,2.42,346.45,0.0,59.43,164.57,500.0
+tilt:7,mlp,Deep-LocalCov + EUc (ours),91.77,3.31,567.62,0.0,70.48,164.57,500.0
+tilt:7,mlp,Deep-LocalCov + WCP (ours),91.71,3.29,451.59,0.22,69.98,164.57,500.0
+tilt:7,mlp,EUc-LR,90.18,2.04,474.17,0.0,63.69,164.57,500.0
+tilt:7,mlp,GRCP + WCP,91.29,3.68,2038.3,0.46,69.15,164.57,500.0
+tilt:7,mlp,OTCP + WCP,90.73,3.15,526.0,0.5,66.29,164.57,500.0
+tilt:7,mlp,WCP-L2-LR,90.89,2.78,1541.56,0.22,66.65,164.57,500.0
+tilt:7,ridge10,Deep-LocalCov,87.19,2.42,346.45,0.0,59.43,121.81,500.0
+tilt:7,ridge10,Deep-LocalCov + EUc (ours),92.01,3.82,643.71,0.0,70.96,121.81,500.0
+tilt:7,ridge10,Deep-LocalCov + WCP (ours),92.92,4.22,484.25,0.35,74.08,121.81,500.0
+tilt:7,ridge10,EUc-LR,89.65,2.09,449.18,0.0,62.79,121.81,500.0
+tilt:7,ridge10,GRCP + WCP,90.84,4.22,1875.21,0.73,68.74,121.81,500.0
+tilt:7,ridge10,OTCP + WCP,89.8,3.5,480.98,0.75,64.89,121.81,500.0
+tilt:7,ridge10,WCP-L2-LR,90.15,3.07,1403.34,0.35,65.65,121.81,500.0
+tilt:7,ulsif,Deep-LocalCov,87.19,2.42,346.45,0.0,59.43,395.46,500.0
+tilt:7,ulsif,Deep-LocalCov + EUc (ours),87.12,2.49,341.71,0.0,59.66,395.46,500.0
+tilt:7,ulsif,Deep-LocalCov + WCP (ours),87.37,2.43,348.43,0.0,59.94,395.46,500.0
+tilt:7,ulsif,EUc-LR,88.27,1.86,433.0,0.0,59.35,395.46,500.0
+tilt:7,ulsif,GRCP + WCP,88.27,2.67,1622.32,0.0,60.48,395.46,500.0
+tilt:7,ulsif,OTCP + WCP,90.31,1.99,505.72,0.0,64.46,395.46,500.0
+tilt:7,ulsif,WCP-L2-LR,89.44,1.7,1385.77,0.0,63.4,395.46,500.0

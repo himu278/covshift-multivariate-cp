@@ -1,0 +1,36 @@
+# Covariate-shift-robust conformal prediction regions for multivariate responses with a learned local-covariance score
+
+Code and results for the paper by Umma Hafsah Himu, Taiwo Michael Ayeni and Yichuan Zhao
+(Department of Mathematics and Statistics, Georgia State University).
+
+![Coverage and region size under covariate shift](docs/fig_shift_curves.png)
+
+A neural network estimates the conditional mean and the Cholesky factor of the conditional covariance of a
+multivariate response. Its whitened residual gives an elliptical conformal region whose centre, size and
+orientation change with the input. Two calibrations keep the region valid when the test inputs come from a
+different distribution (covariate shift):
+
+- **Deep-LC + WCP**: weighted conformal prediction with a density-ratio estimate;
+- **Deep-LC + EUc**: the shift-corrected Euclidean-likelihood resampling calibration of Gan and Liu (2025),
+  applied to the whitened residuals.
+
+They are compared with nine other methods on synthetic data (S1, S2, S3) and on the Parkinson's telemonitoring,
+energy-efficiency and temperature-forecast data, with 1000 replicates or splits per setting.
+
+## Contents
+
+| Folder | Contents |
+|---|---|
+| `src/` | the methods: network (`deep.py`), conformal methods, density ratio and metrics (`cpshift.py`), OTCP and GRCP baselines (`otgeo.py`), synthetic designs (`scenarios.py`), experiment loops (`experiment.py`), stronger shifts (`shiftdiag.py`), timing (`timing.py`), chunked runs (`hpc.py`) |
+| `notebooks/` | one notebook per experiment (01–12), saved with their outputs |
+| `scripts/run_notebook.py` | runs a notebook without Jupyter, also in chunks of replications |
+| `hpc/` | SLURM scripts used to run the 1000 replications on a cluster |
+| `results/` | all results: summary tables, figures and per-replication files (`*_all_reps.csv.gz`) |
+| `paper_scripts/` | `make_tables.py` and `make_figures.py`: every table, every result number and Figure 1 of the paper and Figures S1–S2 of the Supplementary Material, computed from `results/` |
+| `data/README.md` | where to download the three data sets |
+
+**How to reproduce everything, step by step: [`REPRODUCE.md`](REPRODUCE.md).**
+
+## License
+
+MIT License (see [`LICENSE`](LICENSE)).

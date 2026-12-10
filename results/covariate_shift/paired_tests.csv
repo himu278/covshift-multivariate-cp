@@ -1,0 +1,13 @@
+comparison,metric,mean_diff,sd,p_t,p_wilcoxon
+Deep-LocalCov + EUc (ours) - EUc-LR,coverage,1.7237,2.6183,0.0,0.0
+Deep-LocalCov + EUc (ours) - EUc-LR,volume_median,10259010.249,309124799.1783,0.2942,0.0
+Deep-LocalCov + EUc (ours) - EUc-LR,WSC,5.8532,7.0637,0.0,0.0
+Deep-LocalCov + EUc (ours) - Deep-LocalCov,coverage,3.3767,2.9395,0.0,0.0
+Deep-LocalCov + EUc (ours) - Deep-LocalCov,volume_median,10259078.3876,309124805.3359,0.2942,0.0
+Deep-LocalCov + EUc (ours) - Deep-LocalCov,WSC,8.0425,8.9593,0.0,0.0
+Deep-LocalCov + WCP (ours) - WCP-L2-LR,coverage,1.121,3.2282,0.0,0.0
+Deep-LocalCov + WCP (ours) - WCP-L2-LR,volume_median,4565075.7675,125277265.5802,0.2495,0.0
+Deep-LocalCov + WCP (ours) - WCP-L2-LR,WSC,2.208,7.918,0.0,0.0
+Deep-LocalCov + EUc (ours) - Deep-LocalCov + WCP (ours),coverage,0.1073,1.795,0.059,0.9732
+Deep-LocalCov + EUc (ours) - Deep-LocalCov + WCP (ours),volume_median,5692883.6974,331208748.5475,0.5869,0.0
+Deep-LocalCov + EUc (ours) - Deep-LocalCov + WCP (ours),WSC,0.1536,5.7664,0.3999,0.1657

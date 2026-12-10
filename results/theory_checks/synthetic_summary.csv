@@ -1,0 +1,81 @@
+scenario,method,shift,coverage,cond_dev,pct_below_80,volume,pct_infinite,delta_het_bound,ess_cal
+S1,Deep-LocalCov,0.0,90.08,8.13,13.81,19.48,0.0,121.72,499.3
+S1,Deep-LocalCov,0.5,89.32,8.47,15.61,18.94,0.0,123.47,386.5
+S1,Deep-LocalCov,1.0,87.12,9.53,20.89,17.45,0.0,129.07,190.79
+S1,Deep-LocalCov,1.5,83.37,11.73,29.9,15.33,0.0,140.04,76.02
+S1,Deep-LocalCov + EUc (ours),0.0,89.99,8.07,13.82,19.3,0.0,121.72,499.3
+S1,Deep-LocalCov + EUc (ours),0.5,89.93,8.25,14.19,19.38,0.0,123.47,386.5
+S1,Deep-LocalCov + EUc (ours),1.0,89.76,8.66,15.12,19.88,0.0,129.07,190.79
+S1,Deep-LocalCov + EUc (ours),1.5,88.37,9.56,18.74,19.4,0.0,140.04,76.02
+S1,Deep-LocalCov + EUc-shrink,0.0,89.83,8.14,14.28,19.1,0.0,121.72,499.3
+S1,Deep-LocalCov + EUc-shrink,0.5,89.78,8.34,14.6,19.21,0.0,123.47,386.5
+S1,Deep-LocalCov + EUc-shrink,1.0,89.51,8.8,15.75,19.49,0.0,129.07,190.79
+S1,Deep-LocalCov + EUc-shrink,1.5,88.04,9.81,19.65,18.76,0.0,140.04,76.02
+S1,Deep-LocalCov + WCP (ours),0.0,90.1,8.13,13.78,19.51,0.0,121.72,499.3
+S1,Deep-LocalCov + WCP (ours),0.5,90.13,8.31,13.99,19.75,0.0,123.47,386.5
+S1,Deep-LocalCov + WCP (ours),1.0,90.36,8.57,14.1,20.23,0.03,129.07,190.79
+S1,Deep-LocalCov + WCP (ours),1.5,91.47,8.57,12.3,21.46,2.97,140.04,76.02
+S1,"Deep-LocalCov + WCP, cross-fit ratio",0.0,90.24,8.11,13.5,19.64,0.0,121.72,499.3
+S1,"Deep-LocalCov + WCP, cross-fit ratio",0.5,90.23,8.3,13.79,19.84,0.0,123.47,386.5
+S1,"Deep-LocalCov + WCP, cross-fit ratio",1.0,90.51,8.56,13.83,20.31,0.04,129.07,190.79
+S1,"Deep-LocalCov + WCP, cross-fit ratio",1.5,91.55,8.58,12.2,21.68,2.94,140.04,76.02
+S1,"Deep-LocalCov + WCP, oracle r",0.0,90.08,8.13,13.81,19.48,0.0,121.72,499.3
+S1,"Deep-LocalCov + WCP, oracle r",0.5,90.11,8.31,14.05,19.79,0.0,123.47,386.5
+S1,"Deep-LocalCov + WCP, oracle r",1.0,90.31,8.59,14.19,20.2,0.02,129.07,190.79
+S1,"Deep-LocalCov + WCP, oracle r",1.5,91.39,8.58,12.45,21.34,2.81,140.04,76.02
+S1,Deep-LocalCov + WCP-max,0.0,90.11,8.13,13.76,19.51,0.0,121.72,499.3
+S1,Deep-LocalCov + WCP-max,0.5,90.61,8.29,13.1,20.35,0.0,123.47,386.5
+S1,Deep-LocalCov + WCP-max,1.0,92.11,8.62,11.09,22.77,0.33,129.07,190.79
+S1,Deep-LocalCov + WCP-max,1.5,95.18,8.86,6.31,30.65,15.24,140.04,76.02
+S1,"Deep-LocalCov + WCP-max, clipped 99%",0.0,90.1,8.13,13.77,19.51,0.0,121.72,499.3
+S1,"Deep-LocalCov + WCP-max, clipped 99%",0.5,90.25,8.33,13.79,19.87,0.0,123.47,386.5
+S1,"Deep-LocalCov + WCP-max, clipped 99%",1.0,90.22,8.8,14.53,20.48,0.0,129.07,190.79
+S1,"Deep-LocalCov + WCP-max, clipped 99%",1.5,89.68,9.6,16.46,20.92,0.0,140.04,76.02
+S1,"Deep-LocalCov + WCP-max, cross-fit ratio",0.0,90.32,8.11,13.37,19.73,0.0,121.72,499.3
+S1,"Deep-LocalCov + WCP-max, cross-fit ratio",0.5,90.76,8.28,12.81,20.47,0.0,123.47,386.5
+S1,"Deep-LocalCov + WCP-max, cross-fit ratio",1.0,92.27,8.62,10.79,23.08,0.44,129.07,190.79
+S1,"Deep-LocalCov + WCP-max, cross-fit ratio",1.5,95.28,8.89,6.22,31.47,16.36,140.04,76.02
+S1,"Deep-LocalCov + WCP-max, oracle r",0.0,90.08,8.13,13.81,19.48,0.0,121.72,499.3
+S1,"Deep-LocalCov + WCP-max, oracle r",0.5,90.59,8.29,13.16,20.35,0.0,123.47,386.5
+S1,"Deep-LocalCov + WCP-max, oracle r",1.0,92.06,8.63,11.15,22.73,0.22,129.07,190.79
+S1,"Deep-LocalCov + WCP-max, oracle r",1.5,95.08,8.85,6.48,30.57,15.42,140.04,76.02
+S2,Deep-LocalCov,0.0,90.11,9.65,13.35,38.02,0.0,247.1,499.3
+S2,Deep-LocalCov,0.5,89.16,10.21,15.19,38.04,0.0,250.93,386.5
+S2,Deep-LocalCov,1.0,86.39,11.95,20.15,38.98,0.0,263.2,190.79
+S2,Deep-LocalCov,1.5,81.38,15.52,28.43,40.51,0.0,287.92,76.02
+S2,Deep-LocalCov + EUc (ours),0.0,90.05,9.14,13.01,37.71,0.0,247.1,499.3
+S2,Deep-LocalCov + EUc (ours),0.5,90.15,9.31,12.87,40.63,0.0,250.93,386.5
+S2,Deep-LocalCov + EUc (ours),1.0,89.96,9.87,13.15,49.07,0.0,263.2,190.79
+S2,Deep-LocalCov + EUc (ours),1.5,88.33,11.22,15.98,59.95,0.0,287.92,76.02
+S2,Deep-LocalCov + EUc-shrink,0.0,89.93,9.35,13.4,36.68,0.0,247.1,499.3
+S2,Deep-LocalCov + EUc-shrink,0.5,90.03,9.55,13.22,39.66,0.0,250.93,386.5
+S2,Deep-LocalCov + EUc-shrink,1.0,89.73,10.24,13.77,46.84,0.0,263.2,190.79
+S2,Deep-LocalCov + EUc-shrink,1.5,88.13,11.72,16.45,57.72,0.0,287.92,76.02
+S2,Deep-LocalCov + WCP (ours),0.0,90.13,9.64,13.32,38.08,0.0,247.1,499.3
+S2,Deep-LocalCov + WCP (ours),0.5,90.3,9.95,13.11,41.35,0.0,250.93,386.5
+S2,Deep-LocalCov + WCP (ours),1.0,90.54,10.66,12.99,50.61,0.03,263.2,190.79
+S2,Deep-LocalCov + WCP (ours),1.5,91.99,10.74,11.24,68.1,2.97,287.92,76.02
+S2,"Deep-LocalCov + WCP, cross-fit ratio",0.0,90.29,9.62,12.99,38.55,0.0,247.1,499.3
+S2,"Deep-LocalCov + WCP, cross-fit ratio",0.5,90.44,9.93,12.9,41.73,0.0,250.93,386.5
+S2,"Deep-LocalCov + WCP, cross-fit ratio",1.0,90.74,10.62,12.7,50.89,0.04,263.2,190.79
+S2,"Deep-LocalCov + WCP, cross-fit ratio",1.5,92.08,10.74,11.13,69.31,2.94,287.92,76.02
+S2,"Deep-LocalCov + WCP, oracle r",0.0,90.11,9.65,13.35,38.02,0.0,247.1,499.3
+S2,"Deep-LocalCov + WCP, oracle r",0.5,90.26,9.96,13.21,41.34,0.0,250.93,386.5
+S2,"Deep-LocalCov + WCP, oracle r",1.0,90.51,10.68,13.03,50.7,0.02,263.2,190.79
+S2,"Deep-LocalCov + WCP, oracle r",1.5,91.93,10.77,11.31,68.04,2.81,287.92,76.02
+S2,Deep-LocalCov + WCP-max,0.0,90.14,9.64,13.3,38.12,0.0,247.1,499.3
+S2,Deep-LocalCov + WCP-max,0.5,90.78,9.91,12.3,42.89,0.0,250.93,386.5
+S2,Deep-LocalCov + WCP-max,1.0,92.23,10.57,10.41,59.65,0.33,263.2,190.79
+S2,Deep-LocalCov + WCP-max,1.5,95.19,10.48,6.53,111.93,15.24,287.92,76.02
+S2,"Deep-LocalCov + WCP-max, clipped 99%",0.0,90.13,9.64,13.31,38.1,0.0,247.1,499.3
+S2,"Deep-LocalCov + WCP-max, clipped 99%",0.5,90.36,9.97,13.01,41.49,0.0,250.93,386.5
+S2,"Deep-LocalCov + WCP-max, clipped 99%",1.0,90.04,10.97,13.71,50.25,0.0,263.2,190.79
+S2,"Deep-LocalCov + WCP-max, clipped 99%",1.5,88.68,12.79,15.89,65.28,0.0,287.92,76.02
+S2,"Deep-LocalCov + WCP-max, cross-fit ratio",0.0,90.36,9.61,12.87,38.64,0.0,247.1,499.3
+S2,"Deep-LocalCov + WCP-max, cross-fit ratio",0.5,90.96,9.89,12.01,43.66,0.0,250.93,386.5
+S2,"Deep-LocalCov + WCP-max, cross-fit ratio",1.0,92.42,10.55,10.15,60.13,0.44,263.2,190.79
+S2,"Deep-LocalCov + WCP-max, cross-fit ratio",1.5,95.26,10.47,6.42,115.07,16.36,287.92,76.02
+S2,"Deep-LocalCov + WCP-max, oracle r",0.0,90.11,9.65,13.35,38.02,0.0,247.1,499.3
+S2,"Deep-LocalCov + WCP-max, oracle r",0.5,90.74,9.91,12.35,42.68,0.0,250.93,386.5
+S2,"Deep-LocalCov + WCP-max, oracle r",1.0,92.2,10.59,10.45,59.94,0.22,263.2,190.79
+S2,"Deep-LocalCov + WCP-max, oracle r",1.5,95.11,10.51,6.63,110.81,15.42,287.92,76.02

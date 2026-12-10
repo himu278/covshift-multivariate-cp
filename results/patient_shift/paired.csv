@@ -1,0 +1,55 @@
+design,comparison,metric,mean_diff,n,p_t
+random,Deep-LocalCov + WCP (ours) - EUc-LR,coverage,-7.506,1000,0.0
+random,Deep-LocalCov + WCP (ours) - EUc-LR,volume_median,-2.0182860908914304e+16,1000,0.1603
+random,Deep-LocalCov + WCP (ours) - EUc-LR,WSC,-11.9703,1000,0.0
+random,Deep-LocalCov + EUc (ours) - EUc-LR,coverage,-5.7071,1000,0.0
+random,Deep-LocalCov + EUc (ours) - EUc-LR,volume_median,1.7003503904278968e+18,1000,0.3137
+random,Deep-LocalCov + EUc (ours) - EUc-LR,WSC,-9.4983,1000,0.0
+random,Deep-LocalCov + WCP (ours) - OTCP + WCP,coverage,-5.5832,1000,0.0
+random,Deep-LocalCov + WCP (ours) - OTCP + WCP,volume_median,517859226.9304,1000,0.2857
+random,Deep-LocalCov + WCP (ours) - OTCP + WCP,WSC,-13.3969,1000,0.0
+random,Deep-LocalCov + EUc (ours) - OTCP + WCP,coverage,-3.7843,1000,0.0
+random,Deep-LocalCov + EUc (ours) - OTCP + WCP,volume_median,1.7205332518546703e+18,1000,0.3085
+random,Deep-LocalCov + EUc (ours) - OTCP + WCP,WSC,-10.9249,1000,0.0
+random,Deep-LocalCov + WCP (ours) - Deep-LocalCov,coverage,4.4807,1000,0.0
+random,Deep-LocalCov + WCP (ours) - Deep-LocalCov,volume_median,517859363.9314,1000,0.2857
+random,Deep-LocalCov + WCP (ours) - Deep-LocalCov,WSC,8.7697,1000,0.0
+random,Deep-LocalCov + EUc (ours) - Deep-LocalCov,coverage,6.2796,1000,0.0
+random,Deep-LocalCov + EUc (ours) - Deep-LocalCov,volume_median,1.7205332518546706e+18,1000,0.3085
+random,Deep-LocalCov + EUc (ours) - Deep-LocalCov,WSC,11.2417,1000,0.0
+age,Deep-LocalCov + WCP (ours) - EUc-LR,coverage,-4.5647,1000,0.0
+age,Deep-LocalCov + WCP (ours) - EUc-LR,volume_median,18926520386.6791,1000,0.0424
+age,Deep-LocalCov + WCP (ours) - EUc-LR,WSC,-7.1255,1000,0.0
+age,Deep-LocalCov + EUc (ours) - EUc-LR,coverage,-5.7368,1000,0.0
+age,Deep-LocalCov + EUc (ours) - EUc-LR,volume_median,392167563760617.2,1000,0.2781
+age,Deep-LocalCov + EUc (ours) - EUc-LR,WSC,-8.6319,1000,0.0
+age,Deep-LocalCov + WCP (ours) - OTCP + WCP,coverage,3.3565,1000,0.0
+age,Deep-LocalCov + WCP (ours) - OTCP + WCP,volume_median,19115697802.8258,1000,0.0404
+age,Deep-LocalCov + WCP (ours) - OTCP + WCP,WSC,-0.0051,1000,0.9948
+age,Deep-LocalCov + EUc (ours) - OTCP + WCP,coverage,2.1844,1000,0.0
+age,Deep-LocalCov + EUc (ours) - OTCP + WCP,volume_median,392167752938033.44,1000,0.2781
+age,Deep-LocalCov + EUc (ours) - OTCP + WCP,WSC,-1.5115,1000,0.0402
+age,Deep-LocalCov + WCP (ours) - Deep-LocalCov,coverage,6.6032,1000,0.0
+age,Deep-LocalCov + WCP (ours) - Deep-LocalCov,volume_median,19115697953.0841,1000,0.0404
+age,Deep-LocalCov + WCP (ours) - Deep-LocalCov,WSC,13.2134,1000,0.0
+age,Deep-LocalCov + EUc (ours) - Deep-LocalCov,coverage,5.4311,1000,0.0
+age,Deep-LocalCov + EUc (ours) - Deep-LocalCov,volume_median,392167752938183.8,1000,0.2781
+age,Deep-LocalCov + EUc (ours) - Deep-LocalCov,WSC,11.707,1000,0.0
+sex,Deep-LocalCov + WCP (ours) - EUc-LR,coverage,-9.5868,1000,0.0
+sex,Deep-LocalCov + WCP (ours) - EUc-LR,volume_median,-3.9370183721992686e+28,1000,0.2526
+sex,Deep-LocalCov + WCP (ours) - EUc-LR,WSC,-19.3151,1000,0.0
+sex,Deep-LocalCov + EUc (ours) - EUc-LR,coverage,-6.5261,1000,0.0
+sex,Deep-LocalCov + EUc (ours) - EUc-LR,volume_median,3.0074992714753654e+31,1000,0.0136
+sex,Deep-LocalCov + EUc (ours) - EUc-LR,WSC,-19.0783,1000,0.0
+sex,Deep-LocalCov + WCP (ours) - OTCP + WCP,coverage,1.0906,1000,0.1447
+sex,Deep-LocalCov + WCP (ours) - OTCP + WCP,volume_median,3918717600.7306,1000,0.0039
+sex,Deep-LocalCov + WCP (ours) - OTCP + WCP,WSC,2.4104,1000,0.0337
+sex,Deep-LocalCov + EUc (ours) - OTCP + WCP,coverage,4.1513,1000,0.0
+sex,Deep-LocalCov + EUc (ours) - OTCP + WCP,volume_median,3.0114362898475644e+31,1000,0.0135
+sex,Deep-LocalCov + EUc (ours) - OTCP + WCP,WSC,2.6472,1000,0.0672
+sex,Deep-LocalCov + WCP (ours) - Deep-LocalCov,coverage,12.7158,1000,0.0
+sex,Deep-LocalCov + WCP (ours) - Deep-LocalCov,volume_median,3918717939.2879,1000,0.0039
+sex,Deep-LocalCov + WCP (ours) - Deep-LocalCov,WSC,40.1048,1000,0.0
+sex,Deep-LocalCov + EUc (ours) - Deep-LocalCov,coverage,15.7765,1000,0.0
+sex,Deep-LocalCov + EUc (ours) - Deep-LocalCov,volume_median,3.0114362898475644e+31,1000,0.0135
+sex,Deep-LocalCov + EUc (ours) - Deep-LocalCov,WSC,40.3417,1000,0.0

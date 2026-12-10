@@ -1,0 +1,16 @@
+# name | notebook | extra arguments for scripts/run_notebook.py
+# Every experiment behind a table or a number in the manuscript (notebook 11, computing time, is not rerun).
+exchangeable            | notebooks/01_exchangeable_baselines.ipynb |
+covariate_shift         | notebooks/02_covariate_shift.ipynb        |
+synthetic               | notebooks/03_synthetic.ipynb              |
+synthetic_clip99        | notebooks/03_synthetic.ipynb              | --set RATIO_CLIP=0.99
+benchmark_parkinsons    | notebooks/04_benchmark_parkinsons.ipynb   |
+other_datasets          | notebooks/05_other_datasets.ipynb         |
+weighted_baselines      | notebooks/06_weighted_baselines.ipynb     |
+weighted_baselines_clip99 | notebooks/06_weighted_baselines.ipynb   | --set RATIO_CLIP=0.99
+patient_shift_grouped   | notebooks/07_patient_shift.ipynb          |
+patient_shift           | notebooks/07_patient_shift.ipynb          | --set GROUPED_CAL=False
+ratio_ablation          | notebooks/08_ratio_ablation.ipynb         |
+theory_checks           | notebooks/09_theory_checks.ipynb          |
+extra_simulations       | notebooks/10_extra_simulations.ipynb      |
+stronger_shift          | notebooks/12_stronger_shift.ipynb         |

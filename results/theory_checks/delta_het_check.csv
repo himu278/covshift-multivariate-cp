@@ -1,0 +1,9 @@
+scenario,shift,coverage,delta_het_bound,observed_loss,bound_holds
+S1,0.0,90.08,121.72,-0.08,True
+S1,0.5,89.32,123.47,0.68,True
+S1,1.0,87.12,129.07,2.88,True
+S1,1.5,83.37,140.04,6.63,True
+S2,0.0,90.11,247.1,-0.11,True
+S2,0.5,89.16,250.93,0.84,True
+S2,1.0,86.39,263.2,3.61,True
+S2,1.5,81.38,287.92,8.62,True

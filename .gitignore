@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/*
+!data/README.md
+paper_scripts/generated/
+paper_scripts/figs/
+results/*/_chunks*/
+results/_chunks_done/

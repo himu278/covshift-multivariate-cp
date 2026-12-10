@@ -1,0 +1,11 @@
+method,coverage,volume,pct_infinite,WSC,CEC_X
+SCP-L2-LR,89.41,1343.68,0.0,66.58,40.53
+WCP-L2-LR,90.2,1490.46,0.19,68.13,36.55
+EU,87.87,386.38,0.0,60.47,46.25
+EUc-LR,89.7,439.68,0.0,64.64,39.24
+Deep-LocalCov,88.05,371.54,0.0,62.45,67.81
+Deep-LocalCov + WCP (ours),91.32,4566566.23,0.19,70.34,54.61
+Deep-LocalCov + EUc (ours),91.43,10259449.92,0.0,70.49,46.92
+"EUc-LR, Algorithm 2 literal",93.71,1096.85,0.0,75.3,54.95
+"Deep-LocalCov + WCP, oracle r",93.06,17702966.75,0.37,76.37,67.12
+"Deep-LocalCov + EUc, oracle r",92.75,5955903311.56,0.0,74.91,56.26
