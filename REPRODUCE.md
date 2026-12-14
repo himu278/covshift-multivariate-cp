@@ -173,3 +173,16 @@ shares with notebook 04 agree.
 | `shiftdiag.py` | stronger shifts and diagnostics of the weights (notebook 12) |
 | `timing.py` | computing-time measurements (notebook 11) |
 | `hpc.py` | running a notebook in chunks of replications and combining them |
+
+## Check: order of the responses (Deep-LC + EUc)
+
+`scripts/order_check.py` checks the statement in Section 3.5 that Deep-LC + EUc depends on the order of the
+responses when the Cholesky factor is used, while Deep-LC + WCP does not, and that the symmetric square root
+removes the dependence. It refits the network for scenario S2 with its own random draws; no table of the paper uses it.
+
+```
+python scripts/order_check.py src 0 1000 order_check.csv
+python scripts/order_check_summary.py order_check.csv
+```
+
+The run can be split into chunks (for example `0 250`, `250 500`, ...) and the summary script given all chunk files.
