@@ -480,6 +480,32 @@ def whiten(mu, L, Y):
     return np.linalg.solve(L, (Y - mu)[..., None])[..., 0]
 
 
+def whitening_matrices(L, rule='cholesky'):
+    """Whitening matrices W(Sigma) with W Sigma W^T = I for Sigma = L L^T (paper, Section 4.4).
+    'cholesky': L^{-1} (used in all reported results); 'sym': Sigma^{-1/2} (ZCA);
+    'cor': (D^{-1/2} Sigma D^{-1/2})^{-1/2} D^{-1/2}, D = diag(Sigma) (ZCA-cor; Kessy, Lewin & Strimmer 2018).
+    For every rule |det W| = det(L)^{-1}, so region volumes use det_L unchanged."""
+    if rule == 'cholesky':
+        return np.linalg.inv(L)
+    S = L @ np.swapaxes(L, -1, -2)
+    if rule == 'sym':
+        lam, V = np.linalg.eigh(S)
+        return (V * lam[..., None, :] ** -0.5) @ np.swapaxes(V, -1, -2)
+    if rule == 'cor':
+        d = np.sqrt(np.diagonal(S, axis1=-2, axis2=-1))
+        C = S / (d[..., :, None] * d[..., None, :])
+        lam, V = np.linalg.eigh(C)
+        Cm = (V * lam[..., None, :] ** -0.5) @ np.swapaxes(V, -1, -2)
+        return Cm / d[..., None, :]
+    raise ValueError(f"unknown whitening rule {rule!r}")
+
+
+def whiten_rule(mu, L, Y, rule='cholesky'):
+    if rule == 'cholesky':
+        return whiten(mu, L, Y)
+    return np.einsum('nij,nj->ni', whitening_matrices(L, rule), Y - mu)
+
+
 def det_L(L):
     return np.prod(np.diagonal(L, axis1=1, axis2=2), axis=1)
 
@@ -513,7 +539,8 @@ def _shrink(S, lam):
     return (1 - lam) * S + lam * np.eye(S.shape[-1])
 
 
-def deep_euc(cal, test, alpha, yscale, r_cal, B, rng, scheme='text', shrink=0.0, groups=None):
+def deep_euc(cal, test, alpha, yscale, r_cal, B, rng, scheme='text', shrink=0.0, groups=None,
+             whitening='cholesky'):
     """[ours] [GL] Eq. (8) score built on the whitened residuals u = L(x)^{-1}(y - f(x)) of the
     calibration set, calibrated by the [GL] resampling scheme. The network is trained on separate
     data and kept fixed (a pre-trained model, which [GL] allow); only u_bar_c and S_c are
@@ -523,8 +550,10 @@ def deep_euc(cal, test, alpha, yscale, r_cal, B, rng, scheme='text', shrink=0.0,
     shrink: S_c <- (1 - shrink) S_c + shrink I in the score and in every resample (_shrink) [implementation choice].
     groups: patient id per calibration record -> patient-level resampling [implementation choice], as
             cpshift.EUcLR._grouped: cluster bootstrap of patients (from P_hat), pseudo-test record drawn
-            with prob. proportional to r among records of patients not drawn (out-of-bag, from Q_hat)."""
-    U = whiten(cal['mu'], cal['L'], cal['Y'])
+            with prob. proportional to r among records of patients not drawn (out-of-bag, from Q_hat).
+    whitening: 'cholesky' (default; all reported results), 'sym' or 'cor' (whitening_matrices). The rule
+            matters only here: the norm-based scores of deep_split / deep_weighted do not depend on it."""
+    U = whiten_rule(cal['mu'], cal['L'], cal['Y'], whitening)
     n, q = U.shape
     ubar, S = euc_stats(U, r_cal)
     S = _shrink(S, shrink)
@@ -550,7 +579,7 @@ def deep_euc(cal, test, alpha, yscale, r_cal, B, rng, scheme='text', shrink=0.0,
         T = np.asarray(T)
     T = np.sort(T)
     thr = T[int(math.ceil(len(T) * (1 - alpha))) - 1]
-    V = whiten(test['mu'], test['L'], test['Y'])
+    V = whiten_rule(test['mu'], test['L'], test['Y'], whitening)
     s = quad(ubar - V, np.linalg.inv(S))
     vol = unit_ball_volume(q) * thr ** (q / 2) * math.sqrt(np.linalg.det(S)) * det_L(test['L']) * np.prod(yscale)
     return dict(covered=s <= thr, vol=vol)

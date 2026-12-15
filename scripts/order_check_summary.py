@@ -4,7 +4,7 @@ import sys
 import pandas as pd
 
 d = pd.concat([pd.read_csv(f) for f in sys.argv[1:]], ignore_index=True)
-main = d[d.variant.isin(['chol_orig', 'chol_swapped', 'sym_orig', 'sym_swapped'])]
+main = d[d.variant.str.endswith('_orig') | d.variant.str.endswith('_swapped')]
 print("Replicates:", d.rep.nunique())
 print(main.groupby(['c', 'variant'])[['coverage', 'cond_dev', 'area']].mean().round(2))
 piv = main.pivot_table(index=['rep', 'c'], columns='variant', values='coverage')

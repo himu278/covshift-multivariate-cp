@@ -1,0 +1,10 @@
+max over 5 replications; q = 3, n = 500, B = 500
+                 share_changed                        vol_relerr                         
+method            EUc-cholesky EUc-cor EUc-sym  WCP EUc-cholesky   EUc-cor   EUc-sym  WCP
+family                                                                                   
+c x rotation             0.024   0.004   0.000  0.0     0.022955  0.029498  0.000000  0.0
+general                  0.030   0.008   0.008  0.0     0.068141  0.025622  0.040050  0.0
+lower-triangular         0.000   0.006   0.008  0.0     0.000000  0.023194  0.039421  0.0
+monomial                 0.024   0.000   0.012  0.0     0.030250  0.000000  0.038580  0.0
+permutation              0.024   0.000   0.000  0.0     0.030250  0.000000  0.000000  0.0
+units and signs          0.000   0.000   0.012  0.0     0.000000  0.000000  0.038580  0.0

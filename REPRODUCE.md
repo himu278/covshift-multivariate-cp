@@ -178,7 +178,9 @@ shares with notebook 04 agree.
 
 `scripts/order_check.py` checks the statement in Section 3.5 that Deep-LC + EUc depends on the order of the
 responses when the Cholesky factor is used, while Deep-LC + WCP does not, and that the symmetric square root
-removes the dependence. It refits the network for scenario S2 with its own random draws; no table of the paper uses it.
+removes the dependence; it also runs the correlation (ZCA-cor) whitening rule of Section 4.4
+(`deep_euc(..., whitening='cor')`). It refits the network for scenario S2 with its own random draws; no table of
+the paper uses it.
 
 ```
 python scripts/order_check.py src 0 1000 order_check.csv
@@ -186,3 +188,15 @@ python scripts/order_check_summary.py order_check.csv
 ```
 
 The run can be split into chunks (for example `0 250`, `250 500`, ...) and the summary script given all chunk files.
+
+## Check: equivariance to linear maps of the responses (Proposition 4)
+
+`scripts/equivariance_check.py` checks Proposition 4 of the paper without a network: it uses a known
+heteroscedastic model, transforms the responses by permutations, changes of units and signs, monomial maps,
+scaled rotations, lower-triangular and general maps, and reports for Deep-LC + WCP and for Deep-LC + EUc with the
+three whitening rules (`cholesky`, `sym`, `cor`) the share of test points whose coverage changes. It runs in about
+a minute on a laptop; its output is stored in `results/equivariance_check/summary.txt`.
+
+```
+python scripts/equivariance_check.py
+```

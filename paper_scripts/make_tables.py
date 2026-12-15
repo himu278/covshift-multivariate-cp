@@ -193,16 +193,21 @@ check_reps(tsy, "theory_checks synthetic")
 TS = summ(tsy, ['scenario', 'method', 'shift'])
 for sc in ['S1', 'S2']:
     lc = TS.xs((sc, LC), level=('scenario', 'method'))
-    put(f"{sc}.dhet.min", f(lc.delta_het_bound.min(), 0))
-    put(f"{sc}.dhet.max", f(lc.delta_het_bound.max(), 0))
+    # stored delta_het_bound = 100 * 2 * E[delta(X) + delta(X')], the bound on the earlier heterogeneity term;
+    # the bound of Proposition 2(b) on Delta_het = d_TV(F_P, F_Q) (Theorem 1(b)) is half of it
+    put(f"{sc}.dhet.min", f(lc.delta_het_bound.min() / 2, 0))
+    put(f"{sc}.dhet.max", f(lc.delta_het_bound.max() / 2, 0))
     loss = 90 - lc.coverage
     put(f"{sc}.loss.min", f(loss.min(), 1).replace('-', '$-$'))
     put(f"{sc}.loss.max", f(loss.max(), 1))
 ext = read("extra_simulations/results_all_reps.csv")
 check_reps(ext, "extra_simulations")
 E = summ(ext, ['scenario', 'n_train', 'method', 'shift'])
-put("S2.dhet.n500", f(E.loc[('S2', 500, LC, 1.5), 'delta_het_bound'], 0))
-put("S2.dhet.n4000", f(E.loc[('S2', 4000, LC, 1.5), 'delta_het_bound'], 0))
+put("S2.dhet.n500", f(E.loc[('S2', 500, LC, 1.5), 'delta_het_bound'] / 2, 0))
+put("S2.dhet.n4000", f(E.loc[('S2', 4000, LC, 1.5), 'delta_het_bound'] / 2, 0))
+# d_TV(P_X, Q_X) for X ~ N(0, 4 I_5) vs N(c (1,1,-1,-1,0), 4 I_5): Mahalanobis distance c, so 2 Phi(c/2) - 1
+for cc, key in [(0.5, 'c05'), (1.0, 'c10'), (1.5, 'c15')]:
+    put(f"tvx.{key}", f(100 * (2 * stats.norm.cdf(cc / 2) - 1), 1))
 cols = [('S2', 500), ('S2', 4000), ('S2-t3', 1000), ('S2-quad', 1000), ('S3', 1000)]
 ext_rows = [(LC, 'Deep-LC'), (WCP, 'Deep-LC + WCP'), ('Deep-LocalCov + WCP, oracle r', '\\quad Deep-LC + WCP, true ratio'),
             ('Deep-LocalCov + WCP-max, clipped 99%', 'WCP-max, capped 99\\%'), (EUC, 'Deep-LC + EUc')]
@@ -449,7 +454,7 @@ ra = read("ratio_ablation/results_all_reps.csv")
 check_reps(ra, "ratio_ablation")
 RA = summ(ra, ['setting', 'variant', 'method'])
 vlab = [('logistic', 'logistic'), ('ridge10', 'ridge 10'), ('clip99', 'cap at 99\\%'), ('clip95', 'cap at 95\\%'),
-        ('clipauto', 'cap if ESS $<0.1n$'), ('ulsif', 'uLSIF'), ('mlp', 'neural network')]
+        ('clipauto', 'cap if ESS $<0.1n_{\\rm tr}$'), ('ulsif', 'uLSIF'), ('mlp', 'neural network')]
 rows = []
 for v, lab in vlab:
     cells = []
@@ -474,11 +479,11 @@ for st, sk in [('tilt:7', 'tilt'), ('patient:sex', 'sex'), ('patient:age', 'age'
 a = ra[(ra.setting == 'tilt:7') & (ra.method == WCP)]
 x = a[a.variant == 'clip99'].set_index('rep').pct_infinite - a[a.variant == 'logistic'].set_index('rep').pct_infinite
 put("rat.tilt.cap.unb.p", pval(stats.ttest_1samp(x, 0).pvalue))
-# how often the data-driven rule capped (its weights differ from the uncapped ones)
+# how often the data-driven rule gave the same calibration weights as the 99% cap (equal effective sample size)
 for st, sk in [('tilt:7', 'tilt'), ('patient:sex', 'sex'), ('patient:age', 'age')]:
     a = ra[(ra.setting == st) & (ra.variant == 'clipauto') & (ra.method == WCP)].set_index('rep').ess_cal
-    b = ra[(ra.setting == st) & (ra.variant == 'logistic') & (ra.method == WCP)].set_index('rep').ess_cal
-    put(f"rat.{sk}.clipauto.share", f"{100 * ((a - b.loc[a.index]).abs() > 1e-9).mean():.0f}")
+    b = ra[(ra.setting == st) & (ra.variant == 'clip99') & (ra.method == WCP)].set_index('rep').ess_cal
+    put(f"rat.{sk}.clipauto.share", f"{100 * np.isclose(a, b.loc[a.index]).mean():.0f}")
 
 th = read("theory_checks/parkinsons_all_reps.csv")
 check_reps(th, "theory_checks parkinsons")
