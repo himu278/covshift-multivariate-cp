@@ -1,12 +1,12 @@
-# Rerunning all experiments with 1000 replications on an HPC cluster (SLURM)
+# Rerunning all experiments with 2000 replications on an HPC cluster (SLURM)
 
-Every experiment of the paper is rerun with 1000 replications instead of 20. The 1000 replications of an
+Every experiment of the paper is run with 2000 replications instead of 20. The 2000 replications of an
 experiment are split into 100 chunks of 10; each chunk is one task of a SLURM job array, so many chunks
 run at the same time. Replication r always uses its own seed, so it gives the same result whichever chunk
 it runs in (replications 0–19 reproduce the earlier 20-replication runs: exactly for the methods without a
 network; network training is not bit-reproducible from one machine to another, so there single replications
 can differ). When all chunks are finished,
-one command combines them and remakes every summary table and figure from all 1000 replications.
+one command combines them and remakes every summary table and figure from all 2000 replications.
 
 Files in this folder:
 
@@ -74,10 +74,10 @@ slowest experiment, on a compute node:
 
 ```bash
 mkdir -p logs
-sbatch --array=0-0 --export=ALL,N_REPS=1000,CHUNK=1 hpc/job.sbatch notebooks/06_weighted_baselines.ipynb ""
+sbatch --array=0-0 --export=ALL,N_REPS=2000,CHUNK=1 hpc/job.sbatch notebooks/06_weighted_baselines.ipynb ""
 ```
 
-When it is finished, the last line of `logs/cp1000_<jobid>_0.out` gives the time for one replication.
+When it is finished, the last line of `logs/cp2000_<jobid>_0.out` gives the time for one replication.
 A chunk has 10 replications, so it needs about 10 times that. If 10 times that is more than 24 hours,
 raise `#SBATCH --time` in `job.sbatch`.
 
@@ -109,10 +109,10 @@ When `status.sh` shows 100 / 100 for every experiment:
 
 ```bash
 bash hpc/collect.sh
-zip -r results_1000.zip results -x 'results/*_chunks/*' 'results/_chunks_done/*'
+zip -r results_2000.zip results -x 'results/*_chunks/*' 'results/_chunks_done/*'
 ```
 
-`collect.sh` stops with a clear message if a replication is missing. Download `results_1000.zip`,
+`collect.sh` stops with a clear message if a replication is missing. Download `results_2000.zip`,
 unzip it into the repository on your laptop (replace all), and commit. The per-chunk folders are not
 committed (see `.gitignore`).
 

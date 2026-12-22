@@ -1,9 +1,9 @@
 """Run a notebook without Jupyter, optionally for a chunk of replications (see src/hpc.py).
 
 Examples (from the repository root):
-  python scripts/run_notebook.py notebooks/06_weighted_baselines.ipynb --n-reps 1000 --mode chunk --start 0 --end 10
-  python scripts/run_notebook.py notebooks/06_weighted_baselines.ipynb --n-reps 1000 --mode collect
-  python scripts/run_notebook.py notebooks/03_synthetic.ipynb --set RATIO_CLIP=0.99 --n-reps 1000 --mode collect
+  python scripts/run_notebook.py notebooks/06_weighted_baselines.ipynb --n-reps 2000 --mode chunk --start 0 --end 10
+  python scripts/run_notebook.py notebooks/06_weighted_baselines.ipynb --n-reps 2000 --mode collect
+  python scripts/run_notebook.py notebooks/03_synthetic.ipynb --set RATIO_CLIP=0.99 --n-reps 2000 --mode collect
 
 --set NAME=VALUE replaces the first line 'NAME = ...' of the notebook (for example RATIO_CLIP or GROUPED_CAL).
 QUICK is set to False unless --quick is given (smoke test). In chunk mode a finished chunk is

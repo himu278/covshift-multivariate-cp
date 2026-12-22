@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p logs
-N_REPS="${N_REPS:-1000}"
+N_REPS="${N_REPS:-2000}"
 CHUNK="${CHUNK:-10}"
 LAST=$(( (N_REPS + CHUNK - 1) / CHUNK - 1 ))
 LO=0; HI=$LAST

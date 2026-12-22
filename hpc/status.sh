@@ -1,7 +1,7 @@
 #!/bin/bash
 # How many chunks of each experiment are finished.
 cd "$(dirname "$0")/.."
-N_REPS="${N_REPS:-1000}"; CHUNK="${CHUNK:-10}"; TOTAL=$(( (N_REPS + CHUNK - 1) / CHUNK ))
+N_REPS="${N_REPS:-2000}"; CHUNK="${CHUNK:-10}"; TOTAL=$(( (N_REPS + CHUNK - 1) / CHUNK ))
 grep -v '^#' hpc/experiments.txt | while IFS='|' read -r name nb sets; do
   name=$(echo "$name" | xargs); nb=$(echo "$nb" | xargs); sets=$(echo "$sets" | xargs)
   [ -z "$name" ] && continue

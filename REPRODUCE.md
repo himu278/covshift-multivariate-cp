@@ -103,7 +103,6 @@ The 14 runs (notebooks 01–10 and 12, including the `RATIO_CLIP` and `GROUPED_C
 listed in `hpc/experiments.txt`. The full guide is `hpc/HPC_GUIDE.md`; in short:
 
 ```bash
-export N_REPS=2000          # the scripts default to 1000
 bash hpc/submit.sh          # submits 14 job arrays of 200 tasks
 bash hpc/status.sh          # shows finished chunks (200 / 200 when done)
 bash hpc/collect.sh         # combines the chunks and writes all summary tables and figures
