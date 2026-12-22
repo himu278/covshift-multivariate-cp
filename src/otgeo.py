@@ -14,7 +14,7 @@ z = y - f(x) (in standardized-Y units; f = mean head of the deep network):
         split-conformal threshold (Eq. 22). "In all GRCP experiments, we estimate the conditional
         rank map using the rank-first estimator."
 
-Choices not fixed by the papers are marked [implementation choice].
+Choices not fixed by the papers are marked [my choice].
 """
 import numpy as np
 
@@ -32,7 +32,7 @@ def sample_spherical_uniform(m, d, rng):
 
 class OTCP:
     def __init__(self, Z_hold, rng, m=1024, eps_rel=0.1, n_iter=1000, tol=1e-6):
-        """[implementation choice] m = 1024 reference points (the paper's Fig. 7 studies m; larger is better)."""
+        """[my choice] m = 1024 reference points (the paper's Fig. 7 studies m; larger is better)."""
         n, d = Z_hold.shape
         self.U = sample_spherical_uniform(m, d, rng)
         C = ((Z_hold[:, None, :] - self.U[None]) ** 2).sum(-1)
@@ -64,7 +64,7 @@ class OTCP:
 
 class GRCP:
     def __init__(self, X_hold, Z_hold, bandwidth=None):
-        """[implementation choice] Gaussian kernel on inputs standardized with hold-out statistics; bandwidth by
+        """[my choice] Gaussian kernel on inputs standardized with hold-out statistics; bandwidth by
         the median heuristic (median pairwise distance) when not given."""
         self.xm, self.xs = X_hold.mean(0), X_hold.std(0) + 1e-12
         self.Xh = (X_hold - self.xm) / self.xs
@@ -99,7 +99,7 @@ class GRCP:
 
 
 def residual_grid(Z_ref, n_side=150, pad=6.0):
-    """[implementation choice] square grid in residual space: mean +/- pad * std of the reference residuals.
+    """[my choice] square grid in residual space: mean +/- pad * std of the reference residuals.
     Returns grid points, area of one cell, and a mask of boundary cells."""
     c, s = Z_ref.mean(0), Z_ref.std(0)
     axes = [np.linspace(c[i] - pad * s[i], c[i] + pad * s[i], n_side) for i in range(Z_ref.shape[1])]

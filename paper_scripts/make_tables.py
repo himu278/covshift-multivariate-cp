@@ -61,7 +61,7 @@ def pval(p):
 def read(path):
     p = os.path.join(RES, path)
     if not os.path.exists(p) and os.path.exists(p + ".gz"):
-        p = p + ".gz"  # per-replication files are stored compressed (.csv.gz)
+        p = p + ".gz"  # per-replication files may be stored compressed (.csv.gz)
     return pd.read_csv(p)
 
 
@@ -84,8 +84,8 @@ def paired(df, keys, m1, m2, metric, by='rep'):
     b = d[d.method == m2].set_index(by)[metric]
     i = a.index.intersection(b.index)
     a, b = a.loc[i].astype(float), b.loc[i].astype(float)
-    if len(i) != 1000:
-        raise RuntimeError(f"paired {m1} vs {m2} {keys}: {len(i)} splits, expected 1000")
+    if NREPS is not None and len(i) != NREPS:
+        raise RuntimeError(f"paired {m1} vs {m2} {keys}: {len(i)} splits, expected {NREPS}")
     if metric.startswith('volume'):
         a, b = a.replace(np.nan, np.inf), b.replace(np.nan, np.inf)
         diff = (a - b).replace([np.inf, -np.inf], np.nan)
@@ -112,11 +112,19 @@ def pname(m):
     return PAPER.get(m, m)
 
 
+NREPS = None   # number of replications; taken from the first result file, every other file must have the same
+
+
 def check_reps(df, name):
+    global NREPS
     n = df.rep.nunique()
-    if n != 1000 or df.rep.min() != 0 or df.rep.max() != 999:
-        raise RuntimeError(f"{name}: {n} replications")
-    put(f"nreps", "1000")
+    if df.rep.min() != 0 or df.rep.max() != n - 1:
+        raise RuntimeError(f"{name}: {n} replications, not numbered 0..{n - 1}")
+    if NREPS is None:
+        NREPS = n
+    if n != NREPS:
+        raise RuntimeError(f"{name}: {n} replications, expected {NREPS}")
+    put("nreps", str(NREPS))
 
 
 # =========================================================================================
@@ -128,15 +136,21 @@ S = summ(syn, ['scenario', 'method', 'shift'])
 sync = read("synthetic_clip99/results_all_reps.csv")
 check_reps(sync, "synthetic_clip99")
 SC = summ(sync, ['scenario', 'method', 'shift'])
+# Monte Carlo standard error of the mean coverage over replicates (S2, c = 1.5, the two proposed methods)
+for m, mk in [(WCP, 'wcp'), (EUC, 'euc')]:
+    v = syn[(syn['scenario'] == 'S2') & (syn['method'] == m) & (syn['shift'] == 1.5)]['coverage']
+    put(f"S2.{mk}.mcse", f(v.std(ddof=1) / np.sqrt(len(v)), 2))
 ORW, ORE = 'Deep-LocalCov + WCP, oracle r', 'Deep-LocalCov + EUc, oracle r'
+RND, MAXW = 'Deep-LocalCov + WCP, randomized', 'Deep-LocalCov + WCP-max'   # rows added for the 2000-replication run
 
 for sc in ['S1', 'S2']:
     rows = []
-    for m in BASE + ['MID', WCP, EUC, ORW, ORE]:
+    for m in BASE + ['MID', WCP, ORW, RND, MAXW, EUC, ORE]:
         if m == 'MID':
             rows.append("\\midrule")
             continue
-        lab = {ORW: "\\quad Deep-LC + WCP, true $w$", ORE: "\\quad Deep-LC + EUc, true $w$"}.get(m, pname(m))
+        lab = {ORW: "\\quad true ratio", ORE: "\\quad true ratio", RND: "\\quad randomized quantile",
+               MAXW: "\\quad max weight"}.get(m, pname(m))
         a, b = S.loc[(sc, m, 0.0)], S.loc[(sc, m, 1.5)]
         rows.append(f"{lab} & {f(a.coverage, 2)} & {f(a.cond_dev, 2)} & {f(a.pct_below_80, 2)} & {area(a.area)} & "
                     f"{f(b.coverage, 2)} & {f(b.cond_dev, 2)} & {f(b.pct_below_80, 2)} & {area(b.area)} & {f(b.pct_infinite, 2)}\\\\")
@@ -210,7 +224,7 @@ for cc, key in [(0.5, 'c05'), (1.0, 'c10'), (1.5, 'c15')]:
     put(f"tvx.{key}", f(100 * (2 * stats.norm.cdf(cc / 2) - 1), 1))
 cols = [('S2', 500), ('S2', 4000), ('S2-t3', 1000), ('S2-quad', 1000), ('S3', 1000)]
 ext_rows = [(LC, 'Deep-LC'), (WCP, 'Deep-LC + WCP'), ('Deep-LocalCov + WCP, oracle r', '\\quad Deep-LC + WCP, true ratio'),
-            ('Deep-LocalCov + WCP-max, clipped 99%', 'WCP-max, capped 99\\%'), (EUC, 'Deep-LC + EUc')]
+            ('Deep-LocalCov + WCP-max, clipped 99%', 'max weight, capped 99\\%'), (EUC, 'Deep-LC + EUc')]
 rows = []
 for m, lab in ext_rows:
     cells = [f"{f(E.loc[(sc, n, m, 1.5), 'coverage'], 1)} ({E.loc[(sc, n, m, 1.5), 'area']:.0f})" for sc, n in cols]
@@ -236,7 +250,7 @@ wb = read("weighted_baselines/results_all_reps.csv")
 check_reps(wb, "weighted_baselines")
 P = summ(wb, ['method', 'k'])
 rows = []
-for m in BASE + ['MID', WCP, EUC]:
+for m in BASE + ['MID', WCP, RND, MAXW, EUC]:
     if m == 'MID':
         rows.append("\\midrule")
         continue
@@ -244,7 +258,7 @@ for m in BASE + ['MID', WCP, EUC]:
     for k in [0, 4, 7]:
         r = P.loc[(m, k)]
         cells += [f(r.coverage, 2), area(r.area), f(r.WSC, 1)]
-    rows.append(pname(m) + " & " + " & ".join(cells) + "\\\\")
+    rows.append({RND: "\\quad randomized quantile", MAXW: "\\quad max weight"}.get(m, pname(m)) + " & " + " & ".join(cells) + "\\\\")
 write("tab_park.tex", "\n".join(rows) + "\n")
 allp = BASE + [WCP, EUC]
 for k in [0, 7]:
@@ -302,15 +316,15 @@ D2 = dg.groupby(['method', 'k']).agg(level=('level', 'mean'), p_max=('p_max', 'm
 smp = read("stronger_shift/sampling_diagnostics.csv").set_index('k')
 ks = [7, 10, 15, 20]
 srows = [('SCP-L2-LR', 'SCP-L2-LR'), ('WCP-L2-LR', 'WCP-L2-LR'), ('EUc-LR', 'EUc-LR'), ('Deep-LC', 'Deep-LC'), ('MID', ''),
-         ('Deep-LC + WCP', 'Deep-LC + WCP'), ('Deep-LC + WCP, oracle r', '\\quad oracle ratio'),
-         ('Deep-LC + EUc', 'Deep-LC + EUc'), ('Deep-LC + EUc, oracle r', '\\quad oracle ratio'), ('MID', '')]
+         ('Deep-LC + WCP', 'Deep-LC + WCP'), ('Deep-LC + WCP, oracle r', '\\quad sampling-tilt ratio'),
+         ('Deep-LC + EUc', 'Deep-LC + EUc'), ('Deep-LC + EUc, oracle r', '\\quad sampling-tilt ratio'), ('MID', '')]
 rows = []
 for m, lab in srows:
     if m == 'MID':
         rows.append("\\midrule")
         continue
     rows.append(lab + " & " + " & ".join(f"{f(D.loc[(m, k), 'coverage'], 1)} ({D.loc[(m, k), 'area']:.0f})" for k in ks) + "\\\\")
-rows.append("Realised level, WCP & " + " & ".join(f(100 * D2.loc[('Deep-LC + WCP', k), 'level'] if D2.loc[('Deep-LC + WCP', k), 'level'] <= 1 else D2.loc[('Deep-LC + WCP', k), 'level'], 1) for k in ks) + "\\\\")
+rows.append("Realized level, WCP & " + " & ".join(f(100 * D2.loc[('Deep-LC + WCP', k), 'level'] if D2.loc[('Deep-LC + WCP', k), 'level'] <= 1 else D2.loc[('Deep-LC + WCP', k), 'level'], 1) for k in ks) + "\\\\")
 rows.append("Unbounded regions, WCP & " + " & ".join(f(D.loc[('Deep-LC + WCP', k), 'pct_infinite'], 1) for k in ks) + "\\\\")
 rows.append("ESS of the weights & " + " & ".join(f"{D.loc[('Deep-LC + WCP', k), 'ess_cal']:.0f}" for k in ks) + "\\\\")
 rows.append("Draw among 1000 most tilted & " + " & ".join(f"{smp.loc[k, 'top_m_share']:.2f}" for k in ks) + "\\\\")
@@ -364,7 +378,8 @@ check_reps(pr, "patient_shift")
 G = summ(pg, ['design', 'method'])
 R = summ(pr, ['design', 'method'])
 rows = []
-for m in BASE + ['MID', WCP, EUC]:
+PRS, PRU = 'Deep-LocalCov + EUc, patient resampling', 'Deep-LocalCov + EUc, patient resampling, unit weights'
+for m in BASE + ['MID', WCP, RND, MAXW, EUC, PRS, PRU]:
     if m == 'MID':
         rows.append("\\midrule")
         continue
@@ -372,7 +387,9 @@ for m in BASE + ['MID', WCP, EUC]:
     for dsg in ['random', 'age', 'sex']:
         r = G.loc[(dsg, m)]
         cells += [f(r.coverage, 2), area(r.area)]
-    rows.append(pname(m) + " & " + " & ".join(cells) + "\\\\")
+    lab = {RND: "\\quad randomized quantile", MAXW: "\\quad max weight", PRS: "\\quad patient resampling",
+           PRU: "\\quad patient resampling, unit weights"}.get(m, pname(m))
+    rows.append(lab + " & " + " & ".join(cells) + "\\\\")
 rows.append("\\midrule")
 rows.append("ESS & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{G.loc[(d, WCP), 'ess_cal']:.1f}}}" if G.loc[(d, WCP), 'ess_cal'] < 100
                                   else f"\\multicolumn{{2}}{{c}}{{{G.loc[(d, WCP), 'ess_cal']:.0f}}}" for d in ['random', 'age', 'sex']) + "\\\\")
@@ -491,7 +508,8 @@ T = summ(th, ['setting', 'method'])
 vrows = [(LC, 'Deep-LC'), (WCP, 'Deep-LC + WCP'), ('Deep-LocalCov + WCP, cross-fit ratio', '\\quad cross-fitted ratio'),
          ('Deep-LocalCov + WCP-max', '\\quad max weight'), ('Deep-LocalCov + WCP-max, clipped 99%', '\\quad max weight, capped 99\\%'),
          (EUC, 'Deep-LC + EUc'), ('Deep-LocalCov + EUc-shrink', '\\quad shrunk $S_c$'),
-         ('Deep-LocalCov + EUc, patient resampling', '\\quad patient resampling')]
+         ('Deep-LocalCov + EUc, patient resampling', '\\quad patient resampling'),
+         ('Deep-LocalCov + EUc, patient resampling, unit weights', '\\quad patient resampling, unit weights')]
 rows = []
 for m, lab in vrows:
     cells = []
@@ -561,9 +579,127 @@ for sc in ['S1', 'S2']:
 put("var.shrink.syn.dmaxabs", f(max(sh), 1))
 
 # =========================================================================================
+# 8. Rows and diagnostics added for the 2000-replication run
+# =========================================================================================
+def mcse(v):
+    v = np.asarray(v, float)
+    return v.std(ddof=1) / np.sqrt(len(v))
+
+
+# randomized weighted quantile, exact level F_E(Q_E), coverage of bounded regions, max weight
+for sc in ['S1', 'S2']:
+    for c in [0.0, 1.5]:
+        ck = 'c0' if c == 0 else 'c15'
+        d = syn[(syn.scenario == sc) & (syn['shift'] == c)]
+        for m, mk in [(WCP, 'wcp'), (ORW, 'wcptrue'), (RND, 'rand'), (RND + ', oracle r', 'randtrue'), (MAXW, 'max'), (EUC, 'euc')]:
+            v = d[d.method == m]
+            put(f"{sc}.{ck}.{mk}.cov", f(v.coverage.mean(), 1))
+            put(f"{sc}.{ck}.{mk}.covtwo", f(v.coverage.mean(), 2))
+            put(f"{sc}.{ck}.{mk}.se", f(mcse(v.coverage), 2))
+            put(f"{sc}.{ck}.{mk}.unb", f(v.pct_infinite.mean(), 1))
+        for m, mk in [(WCP, 'wcp'), (ORW, 'wcptrue')]:
+            v = d[d.method == m]
+            put(f"{sc}.{ck}.{mk}.lev", f(v.bag_level.mean(), 1))
+            put(f"{sc}.{ck}.{mk}.covfin", f(v.cov_finite.mean(), 1))
+        put(f"{sc}.{ck}.ess", f"{d[d.method == WCP].ess_cal.mean():.0f}")
+        put(f"{sc}.{ck}.disc", f(d[d.method == WCP].coverage.mean() - d[d.method == RND].coverage.mean(), 1))
+    put(f"{sc}.c15.capremoved", f(sync[(sync.scenario == sc) & (sync['shift'] == 1.5) & (sync.method == WCP)].cap_removed.mean(), 1))
+all_se = [mcse(g.coverage) for _, g in syn.groupby(['scenario', 'shift', 'method'])]
+put("syn.se.max", f(max(all_se), 2))
+
+# Parkinson's (notebook 06): randomized rule and decomposition of the excess at k = 7
+for k in [0, 4, 7]:
+    d = wb[wb.k == k]
+    for m, mk in [(WCP, 'wcp'), (RND, 'rand'), (MAXW, 'max'), (EUC, 'euc')]:
+        v = d[d.method == m]
+        put(f"park.{mk}.k{k}.covtwo", f(v.coverage.mean(), 2))
+        put(f"park.{mk}.k{k}.cov", f(v.coverage.mean(), 1))
+        put(f"park.{mk}.k{k}.se", f(mcse(v.coverage), 2))
+        put(f"park.{mk}.k{k}.unb", f(v.pct_infinite.mean(), 1))
+    w = d[d.method == WCP]
+    put(f"park.wcp.k{k}.lev", f(w.bag_level.mean(), 1))
+    put(f"park.wcp.k{k}.covfin", f(w.cov_finite.mean(), 1))
+    put(f"park.k{k}.ess", f"{w.ess_cal.mean():.0f}")
+    put(f"park.k{k}.disc", f(w.coverage.mean() - d[d.method == RND].coverage.mean(), 1))
+    put(f"park.k{k}.over", f(w.coverage.mean() - 90, 1))
+    put(f"park.k{k}.rest", f(d[d.method == RND].coverage.mean() - 90, 1))
+    dd, pp = paired(wb, {'k': k}, WCP, RND, 'coverage')
+    put(f"park.k{k}.disc.p", pval(pp))
+put("park.se.max", f(max(mcse(g.coverage) for _, g in wb.groupby(['k', 'method'])), 2))
+
+# stronger shifts (notebook 12): randomized rule and exact level
+for k in [7, 20]:
+    d = dg[dg.k == k]
+    for m, mk in [('Deep-LC + WCP', 'wcp'), ('Deep-LC + WCP, randomized', 'rand'),
+                  ('Deep-LC + WCP, oracle r', 'wcporacle'), ('Deep-LC + WCP, randomized, oracle r', 'randoracle')]:
+        put(f"str.{mk}.k{k}.cov", f(d[d.method == m].coverage.mean(), 1))
+    put(f"str.bag.k{k}", f(d[d.method == 'Deep-LC + WCP'].bag_level.mean(), 1))
+    put(f"str.bagoracle.k{k}", f(d[d.method == 'Deep-LC + WCP, oracle r'].bag_level.mean(), 1))
+    put(f"str.covfin.k{k}", f(d[d.method == 'Deep-LC + WCP'].cov_finite.mean(), 1))
+
+# patient designs (notebook 07, grouped calibration): patient resampling with and without weights, randomized rule
+for dsg in ['random', 'age', 'sex']:
+    for m, mk in [(PRS, 'patres'), (PRU, 'patresu'), (RND, 'rand'), (MAXW, 'max')]:
+        put(f"pat.{dsg}.{mk}.cov", f(G.loc[(dsg, m), 'coverage'], 1))
+        put(f"pat.{dsg}.{mk}.area", area(G.loc[(dsg, m), 'area']))
+        put(f"pat.{dsg}.{mk}.unb", f(G.loc[(dsg, m), 'pct_infinite'], 1))
+    put(f"pat.{dsg}.patres.fac", f(G.loc[(dsg, PRS), 'area'] / G.loc[(dsg, EUC), 'area'], 1))
+    v = pg[(pg.design == dsg) & (pg.method == WCP)]
+    put(f"pat.{dsg}.essmed", f(v.ess_cal.median(), 1))
+    put(f"pat.{dsg}.ess105", f"{100 * (v.ess_cal <= 1.05).mean():.0f}")
+    put(f"pat.{dsg}.nsrc", f"{pg[pg.design == dsg].n_src_patients.mean():.0f}")
+    put(f"pat.{dsg}.ntgt", f"{pg[pg.design == dsg].n_tgt_patients.mean():.0f}")
+    mx = pg[(pg.design == dsg) & (pg.method == MAXW)]
+    put(f"pat.{dsg}.max.allunb", f"{100 * (mx.pct_infinite >= 99.999).mean():.0f}")
+
+# logistic ratio with squared inputs and the deviance test (notebooks 09, 10)
+from scipy.stats import chi2
+for sc, df_ in [('S1', tsy), ('S2', tsy), ('S2-quad', ext)]:
+    sk = sc.replace('-', '')
+    d = df_[(df_.scenario == sc) & (df_.method == LC)]
+    if 'n_train' in d.columns and sc == 'S2-quad':
+        d = d[d.n_train == 1000]
+    for c in [0.0, 0.5, 1.0, 1.5]:
+        v = d[d['shift'] == c]
+        ck = {0.0: 'c0', 0.5: 'c05', 1.0: 'c10', 1.5: 'c15'}[c]
+        put(f"lrt.{sk}.{ck}.rej", f"{100 * (v.lrt_stat > chi2.ppf(0.95, v.lrt_df)).mean():.0f}")
+        put(f"lrt.{sk}.{ck}.essquad", f"{v.ess_cal_quad.mean():.0f}")
+        put(f"lrt.{sk}.{ck}.esstrue", f"{v.ess_cal_oracle.mean():.0f}")
+        put(f"lrt.{sk}.{ck}.ess", f"{v.ess_cal.mean():.0f}")
+sq = ext[(ext.scenario == 'S2-quad') & (ext.n_train == 1000) & (ext['shift'] == 1.5)]
+for m, mk in [(WCP, 'wcp'), ('Deep-LocalCov + WCP, quadratic ratio', 'wcpquad'), (ORW, 'wcptrue'),
+              (EUC, 'euc'), ('Deep-LocalCov + EUc, quadratic ratio', 'eucquad'), (ORE, 'euctrue'), (RND, 'rand')]:
+    v = sq[sq.method == m]
+    put(f"quad.{mk}.cov", f(v.coverage.mean(), 1))
+    put(f"quad.{mk}.unb", f(v.pct_infinite.mean(), 1))
+    put(f"quad.{mk}.area", f"{v.volume_median.median():.0f}")
+
+# two Parkinson's runs on the same splits (notebooks 04 and 06): largest difference of mean coverage
+bp = read("benchmark_parkinsons/results_all_reps.csv")
+check_reps(bp, "benchmark_parkinsons")
+cm = bp.groupby(['k', 'method']).coverage.mean().to_frame('a').join(wb.groupby(['k', 'method']).coverage.mean().to_frame('b'), how='inner')
+put("repro.maxdiff", f"{(cm.a - cm.b).abs().max():.2f}")
+put("repro.nmethods", f"{cm.index.get_level_values('method').nunique()}")
+d_row = bp.merge(wb, on=['rep', 'k', 'method'], suffixes=('_a', '_b'))
+put("repro.identical", f"{100 * np.isclose(d_row.coverage_a, d_row.coverage_b, rtol=0, atol=1e-9).mean():.0f}")
+
+# heterogeneity term by Monte Carlo (notebook 09; Deep-LC rows), percentage points
+for sc in ['S1', 'S2']:
+    d = tsy[(tsy.scenario == sc) & (tsy.method == LC)]
+    for c in [0.0, 0.5, 1.0, 1.5]:
+        v = d[d['shift'] == c]
+        ck = {0.0: 'c0', 0.5: 'c05', 1.0: 'c10', 1.5: 'c15'}[c]
+        put(f"het.{sc}.{ck}.dks", f(v.dks_mc.mean(), 1))
+        put(f"het.{sc}.{ck}.dtv", f(v.dhet_mc_split.mean(), 1))
+        put(f"het.{sc}.{ck}.loss", f(90 - v.coverage.mean(), 1).replace('-', '$-$'))
+        put(f"het.{sc}.{ck}.losspop", f(v.loss_pop.mean(), 1).replace('-', '$-$'))
+        put(f"het.{sc}.{ck}.tau", f(v.tau_mc.mean(), 1))
+        put(f"het.{sc}.{ck}.delta", f(v.EP_delta.mean() + v.EQ_delta.mean(), 0))
+
+# =========================================================================================
 # write numbers.tex
 # =========================================================================================
-lines = ["% Generated by make_tables.py from the results of 1000 replications. Do not edit.",
+lines = [f"% Generated by make_tables.py from the results of {NREPS} replications. Do not edit.",
          "\\makeatletter",
          "\\newcommand{\\res}[1]{\\ifcsname R@#1\\endcsname\\csname R@#1\\endcsname\\else\\errmessage{number #1 not generated}\\fi}"]
 for k in sorted(N):

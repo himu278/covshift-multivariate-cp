@@ -1,5 +1,14 @@
 # How to reproduce the results of the paper
 
+> **Status (December 2026).** The code in `src/`, `notebooks/`, `scripts/`, `hpc/` and `paper_scripts/` is the
+> version used for the revised manuscript: every experiment with 2000 replicates or splits, and new rows and
+> diagnostics (randomized weighted quantile, exact level of the weighted quantile, max-weight calibration,
+> logistic ratio with squared inputs and a likelihood-ratio test, Monte Carlo estimate of the heterogeneity
+> term, patient resampling with and without weights). The `results/` folder still holds the earlier
+> 1000-replicate run, made with the previous version of the code; the 2000-replicate results will be added
+> when the paper is published. `paper_scripts/` now expects the new result columns, so it reproduces the
+> revised paper only from the 2000-replicate results. To rerun: [`hpc/HPC_GUIDE.md`](hpc/HPC_GUIDE.md).
+
 This file lists every step, in order, from an empty computer to every table, result number and figure of
 the paper. Steps 1–4 set up the code and data. Step 5 runs the experiments. Steps 6–7 turn the results
 into the tables, numbers and figures. If you only want to check the code, Step 4 (quick test) takes a few

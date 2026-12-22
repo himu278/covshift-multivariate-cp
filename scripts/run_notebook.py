@@ -17,6 +17,18 @@ import sys
 import time
 
 
+def _versions():
+    """Software versions, written to the log of every run."""
+    import platform
+    out = [f"python {sys.version.split()[0]}", platform.machine()]
+    for m in ('numpy', 'scipy', 'pandas', 'torch'):
+        try:
+            out.append(f"{m} {__import__(m).__version__}")
+        except Exception:
+            out.append(f"{m} not available")
+    return ', '.join(out)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('notebook')
@@ -70,6 +82,7 @@ def main():
     t0 = time.time()
     print(f"[run_notebook] {os.path.basename(nb_path)} | mode={a.mode} start={a.start} end={a.end} "
           f"n_reps={a.n_reps} sets={sets}", flush=True)
+    print(f"[run_notebook] {_versions()}", flush=True)
     for i, src in enumerate(cells):
         code = '\n'.join(l for l in src.split('\n') if not l.lstrip().startswith(('%', '!')))
         exec(compile(code, f"{os.path.basename(nb_path)}[cell {i}]", 'exec'), ns)

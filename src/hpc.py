@@ -98,6 +98,8 @@ def load(path, filename, cfg, rep_col='rep'):
     if set(found) - set(want):
         df = df[df[rep_col].isin(want)]
     os.makedirs(path, exist_ok=True)
-    df.to_csv(os.path.join(path, filename), index=False)
+    # 10 significant digits: the combined files of 2000 replications would otherwise exceed the size
+    # that GitHub accepts for one file (100 MB)
+    df.to_csv(os.path.join(path, filename), index=False, float_format='%.10g')
     print(f"collected {len(files)} chunk files, {len(found)} replications -> {os.path.join(path, filename)}")
     return df

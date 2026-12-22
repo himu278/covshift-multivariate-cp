@@ -1,4 +1,4 @@
-"""Wall-clock cost of every method (notebook 11) [implementation choice].
+"""Wall-clock cost of every method (notebook 11; journal revision, Section 6.5) [my choice].
 
 For one data split, every method is run once from the raw training data to the prediction regions
 of all test points, and three parts are timed separately:
@@ -202,7 +202,7 @@ def machine_info(deep_module):
 
 
 # ----------------------------------------------------------------------------------------------
-# LaTeX output (tab_timing.tex)
+# LaTeX output for the manuscript (journal/tab_timing.tex)
 # ----------------------------------------------------------------------------------------------
 LABEL = {'Deep-LC + WCP, max weight': r'\quad max weight',
          'Deep-LC + WCP, cross-fitted ratio': r'\quad cross-fitted ratio'}

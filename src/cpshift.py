@@ -8,7 +8,7 @@ References used in the comments
   [BBJB] Braun, Berta, Jordan & Bach (2026), arXiv:2507.20941 (local Mahalanobis score).
   [KBNC] Klein, Bethune, Ndiaye & Cuturi (2026), TMLR (WSC and CEC-X definitions, Appendix A.2).
 
-Anything not taken from these papers is marked [implementation choice].
+Anything not taken from these papers is marked [my choice].
 """
 import math
 
@@ -24,7 +24,7 @@ FEATURES = ['Jitter(%)', 'Jitter(Abs)', 'Jitter:RAP', 'Jitter:PPQ5', 'Jitter:DDP
 TARGETS = ['motor_UPDRS', 'total_UPDRS']
 
 # [GL] Sec. 5: X1 = DFA, X2 = Shimmer:APQ5, X3 = MDVP:APQ, X4 = HNR.
-# [our reading] MDVP:APQ is the 11-point amplitude perturbation quotient, stored as 'Shimmer:APQ11'.
+# [my reading] MDVP:APQ is the 11-point amplitude perturbation quotient, stored as 'Shimmer:APQ11'.
 SHIFT_FEATURES = ['DFA', 'Shimmer:APQ5', 'Shimmer:APQ11', 'HNR']
 
 
@@ -71,11 +71,63 @@ def weighted_quantile_inf(scores, w_cal, w_test, alpha):
 
 
 def weighted_quantile_maxw(scores, w_cal, w_test, alpha):
-    """Max-weight calibration (paper, Proposition 1) [our derivation]: as weighted_quantile_inf,
+    """Max-weight calibration (journal draft, Proposition 1) [my derivation]: as weighted_quantile_inf,
     but the test point gets weight M = max(w(x), max_i w_i), the largest of all n + 1 weights. Its
     regions contain the weighted regions; coverage >= 1 - alpha - min(weight error, heterogeneity error)."""
     w_test = np.maximum(np.asarray(w_test, float), np.max(w_cal))
     return weighted_quantile_inf(scores, w_cal, w_test, alpha)
+
+
+# ----------------------------------------------------------------------------------------------
+# Additions for the 2000-replication run (December 2026). The functions above are unchanged. Every
+# random number needed by a quantity added here comes from extra_rng(), a generator of its own, never
+# from a generator used by the earlier methods, so the earlier rows of every result file stay the same.
+# ----------------------------------------------------------------------------------------------
+EXTRA_STREAMS = dict(randomized=9101, patient=9102, patient_unit=9103, quad=9104, euc_oracle=9105, het=9106)
+
+
+def extra_rng(seed, name, *ids):
+    """Generator for the added quantity `name` in the replication / setting given by ids (non-negative
+    integers). The stream number is the second entry of the seed sequence; the earlier generators have
+    the replication number there (below 9101), so the streams cannot coincide with theirs."""
+    return np.random.default_rng([int(seed), EXTRA_STREAMS[name]] + [int(i) for i in ids])
+
+
+def weighted_quantile_rand(scores, w_cal, w_test, alpha, u):
+    """Randomized weighted split-conformal threshold, one value per test point:
+    Quantile(1 - alpha - u * p_{n+1}(x); sum_i p_i(x) delta_{s_i} + p_{n+1}(x) delta_{+inf}), with u
+    uniform on (0, 1), drawn once per test input and independent of the data. The test point is below
+    the threshold exactly when its randomized weighted conformal p-value exceeds alpha, so with the true
+    weights and distinct scores the coverage is exactly 1 - alpha. +inf: unbounded region; -inf: empty
+    region (possible only if p_{n+1}(x) > 1 - alpha). u = 0 gives weighted_quantile_inf."""
+    order = np.argsort(scores)
+    s, cw = scores[order], np.cumsum(w_cal[order])
+    w_test = np.asarray(w_test, float)
+    target = (1 - alpha) * (cw[-1] + w_test) - np.asarray(u, float) * w_test
+    idx = np.searchsorted(cw, target, side='left')
+    thr = np.where(idx < len(s), s[np.minimum(idx, len(s) - 1)], np.inf)
+    return np.where(target > 0, thr, -np.inf)
+
+
+def weighted_bag_level(s_cal, w_cal, s_test, w_test, alpha):
+    """F_E(Q_E) for every test point: the weighted distribution function of the n + 1 calibration and
+    test scores (weights p_j proportional to w, the test point at its own score), evaluated at its
+    (1 - alpha)-quantile Q_E. With the true weights this is the coverage probability of weighted
+    calibration given the unordered set of the n + 1 points, so its mean is the coverage, and
+    F_E(Q_E) - (1 - alpha), which lies in [0, max_j p_j), is the excess caused by the atoms of the
+    weighted quantile."""
+    order = np.argsort(s_cal)
+    s, cw = s_cal[order], np.cumsum(w_cal[order])
+    w_test = np.asarray(w_test, float) + np.zeros(len(s_test))
+    tot = cw[-1] + w_test
+    target = (1 - alpha) * tot
+    j = np.searchsorted(s, s_test, side='left')                     # number of calibration scores below s_test
+    below = np.where(j > 0, cw[np.maximum(j - 1, 0)], 0.0)          # their total weight
+    last = len(s) - 1
+    lev_a = cw[np.minimum(np.searchsorted(cw, target, side='left'), last)] / tot             # Q_E below the test score
+    lev_b = (below + w_test) / tot                                                         # Q_E is the test score
+    lev_c = (cw[np.minimum(np.searchsorted(cw, target - w_test, side='left'), last)] + w_test) / tot   # Q_E above it
+    return np.where(below >= target, lev_a, np.where(below + w_test >= target, lev_b, lev_c))
 
 
 def ess(w):
@@ -103,8 +155,8 @@ class ShiftSampler:
     """Test inputs drawn by importance sampling with w(X) = exp[k {s(X1)+s(X2)+s(X3)+s(X4)}],
     s(.) = min-max scaling to [0, 1] ([GL] Sec. 5).
 
-    [implementation choice] min/max taken over the full data set.
-    [our reading] "draw 1000 observations ... from the rest 4875" = 1000 distinct records, i.e. sampling
+    [my choice] min/max taken over the full data set.
+    [my reading] "draw 1000 observations ... from the rest 4875" = 1000 distinct records, i.e. sampling
     without replacement (replace=False, default). With replacement, a strong shift (large k) repeats a
     handful of extreme records many times. The oracle ratio below is exact only with replacement.
     """
@@ -140,7 +192,7 @@ class ShiftSampler:
 
 
 class PCShiftSampler(ShiftSampler):
-    """[implementation choice] Shift design for data sets without a published one: the same exponential tilt as
+    """[my choice] Shift design for data sets without a published one: the same exponential tilt as
     [GL] Sec. 5 applied to one direction, the first principal component of the standardized inputs,
     w(X) = exp[k s(PC1(X))] with s(.) min-max scaling over the full data set."""
 
@@ -159,7 +211,7 @@ def fit_density_ratio(X_tr, X_te, ridge=1e-4, max_iter=100):
     """Density ratio r(x) = dQ(x)/dP(x) by logistic regression of 'test' vs 'train'.
 
     Gives the parametric model r(x) = exp(a + g^T x), the same form [GL] use with empirical
-    likelihood (their 'EL' estimator). [implementation choice] fitted by Newton's method on standardized
+    likelihood (their 'EL' estimator). [my choice] fitted by Newton's method on standardized
     inputs with a small ridge penalty; r(x) = (n_tr / n_te) * P(test | x) / P(train | x).
     """
     mu, sd = X_tr.mean(0), X_tr.std(0) + 1e-12
@@ -183,19 +235,43 @@ def fit_density_ratio(X_tr, X_te, ridge=1e-4, max_iter=100):
 
 
 def clip_ratio(r_fn, X_ref, q):
-    """Weight clipping [implementation choice]: r_clip(x) = min{r(x), c}, c = q-quantile of r over the
+    """Weight clipping [my choice]: r_clip(x) = min{r(x), c}, c = q-quantile of r over the
     training inputs X_ref. Applied to calibration AND test weights (the weighted quantile uses both)."""
     c = np.quantile(r_fn(X_ref), q)
     return lambda X: np.minimum(r_fn(X), c)
 
 
+def fit_density_ratio_quad(X_tr, X_te, ridge=1e-4):
+    """Logistic density ratio with the squares of all inputs added: log r(x) = a + g^T x + h^T x^2
+    [my choice]. The log-linear model of fit_density_ratio is the special case h = 0."""
+    def aug(X):
+        return np.hstack([X, X ** 2])
+    r = fit_density_ratio(aug(X_tr), aug(X_te), ridge=ridge)
+    return lambda X: r(aug(X))
+
+
+def ratio_loglik(r_fn, X_tr, X_te):
+    """Log-likelihood of the classifier 'test input versus training input' that corresponds to the
+    ratio r: P(test | x) = r(x) / (r(x) + n_tr / n_te)."""
+    off = np.log(len(X_te) / len(X_tr))
+    return float(-np.logaddexp(0.0, np.log(r_fn(X_tr)) + off).sum()
+                 - np.logaddexp(0.0, -(np.log(r_fn(X_te)) + off)).sum())
+
+
+def ratio_deviance(X_tr, X_te, r_lin, r_quad):
+    """Deviance (likelihood-ratio) statistic of the log-linear ratio model against the model with squared
+    inputs. If the log-linear model holds and the inputs are independent, it is approximately chi-square
+    with X_tr.shape[1] degrees of freedom (the ridge penalty 1e-4 of the two fits is negligible)."""
+    return 2.0 * (ratio_loglik(r_quad, X_tr, X_te) - ratio_loglik(r_lin, X_tr, X_te))
+
+
 def fit_ratio_ulsif(X_tr, X_te, n_centers=100, sigmas=(0.5, 1.0, 2.0), lams=(1e-3, 1e-2, 1e-1),
                     rng=None):
-    """uLSIF (Kanamori, Hido & Sugiyama 2009) [implementation choice: settings]: r(x) = sum_l a_l K(x, c_l),
+    """uLSIF (Kanamori, Hido & Sugiyama 2009) [my choice of settings]: r(x) = sum_l a_l K(x, c_l),
     Gaussian kernel on standardized inputs, centres drawn from the test inputs, closed-form ridge
     solution a = (H + lam I)^{-1} h, negative coefficients set to 0. Kernel width and lam chosen by
     the closed-form leave-one-out criterion of that paper (computed on a 2-fold split for simplicity
-    [implementation choice]). Rescaled so that the mean of r over the training inputs is 1."""
+    [my choice]). Rescaled so that the mean of r over the training inputs is 1."""
     rng = np.random.default_rng(0) if rng is None else rng
     mu, sd = X_tr.mean(0), X_tr.std(0) + 1e-12
     Ztr, Zte = (X_tr - mu) / sd, (X_te - mu) / sd
@@ -229,7 +305,7 @@ def fit_ratio_ulsif(X_tr, X_te, n_centers=100, sigmas=(0.5, 1.0, 2.0), lams=(1e-
 
 
 def fit_ratio_mlp(X_tr, X_te, hidden=32, epochs=300, weight_decay=1e-3, seed=0):
-    """Probabilistic-classification ratio with a small neural network [implementation choice]: one hidden layer
+    """Probabilistic-classification ratio with a small neural network [my choice]: one hidden layer
     (32 ReLU units), trained full-batch with Adam on 'test vs train', weight decay 1e-3, early stopping
     on a 20% hold-out. r(x) = (n_tr / n_te) * P(test | x) / P(train | x). Needs PyTorch."""
     import torch
@@ -270,7 +346,7 @@ def fit_ratio_mlp(X_tr, X_te, hidden=32, epochs=300, weight_decay=1e-3, seed=0):
 
 
 def clip_ratio_auto(r_fn, X_ref, ess_frac=0.1, q=0.99):
-    """Data-driven clipping rule [implementation choice]: clip at the q-quantile (clip_ratio) only if the effective
+    """Data-driven clipping rule [my choice]: clip at the q-quantile (clip_ratio) only if the effective
     sample size of the weights over X_ref is below ess_frac * len(X_ref); otherwise keep the weights."""
     if ess(r_fn(X_ref)) < ess_frac * len(X_ref):
         return clip_ratio(r_fn, X_ref, q)
@@ -278,7 +354,7 @@ def clip_ratio_auto(r_fn, X_ref, ess_frac=0.1, q=0.99):
 
 
 def ratio_variants(X_tr, X_te, names):
-    """Density-ratio estimators for the ablations of notebooks 08 and 09 [implementation choice]:
+    """Density-ratio estimators for the ablations of notebooks 08 and 09 [my choice]:
     'logistic'  : fit_density_ratio as everywhere else (ridge 1e-4)
     'ridge10'   : the same logistic model with a strong ridge penalty (10) -> flatter weights
     'clip99' / 'clip95' : 'logistic' clipped at the 99% / 95% quantile of the training weights
@@ -316,7 +392,7 @@ def split_indices(n, frac, rng):
 
 def split_indices_grouped(groups, frac, rng):
     """Split record indices so that no group (patient) is on both sides.
-    A random fraction `frac` of the groups goes to the first part. [implementation choice] split by groups, not records."""
+    A random fraction `frac` of the groups goes to the first part. [my choice] split by groups, not records."""
     g = rng.permutation(np.unique(groups))
     k = max(1, min(len(g) - 1, int(round(len(g) * frac))))
     first = np.isin(groups, g[:k])
@@ -375,7 +451,7 @@ class EUJackknife:
                 T[i] = eur_score(eur_fit(Ytr[keep], Xtr[keep]), Ytr[i], Xtr[i])[0]
                 keep[i] = True
         else:
-            # [implementation choice] leave-one-GROUP-out: the scores of a patient's records come from a fit
+            # [my choice] leave-one-GROUP-out: the scores of a patient's records come from a fit
             # without that patient (the record-level jackknife is too optimistic for new patients)
             for g in np.unique(groups):
                 out = groups == g
@@ -446,7 +522,7 @@ class EUcLR:
         self.t = np.sort(T)[int(math.ceil(B * (1 - alpha))) - 1]
 
     def _grouped(self, Xtr, Ytr, r, alpha, B, rng, groups):
-        """[implementation choice] grouped resampling: pseudo-training = cluster bootstrap of patients (from P_hat);
+        """[my choice] grouped resampling: pseudo-training = cluster bootstrap of patients (from P_hat);
         pseudo-test record drawn with prob. proportional to r among the records of patients NOT
         drawn in that resample (from Q_hat, out-of-bag), so that its residual is for a new patient."""
         ug = np.unique(groups)
@@ -522,7 +598,7 @@ def deep_split(cal, test, alpha, yscale):
 
 def deep_weighted(cal, test, alpha, yscale, r_cal, r_test, max_weight=False):
     """[ours] local Mahalanobis score + [TBCR] weighted calibration.
-    max_weight=True: max-weight calibration (weighted_quantile_maxw; paper, Proposition 1)."""
+    max_weight=True: max-weight calibration (weighted_quantile_maxw; journal draft Proposition 1)."""
     q = cal['Y'].shape[1]
     s_c = (whiten(cal['mu'], cal['L'], cal['Y']) ** 2).sum(1)
     thr = (weighted_quantile_maxw if max_weight else weighted_quantile_inf)(s_c, r_cal, r_test, alpha)
@@ -531,8 +607,31 @@ def deep_weighted(cal, test, alpha, yscale, r_cal, r_test, max_weight=False):
     return dict(covered=s_t <= thr, vol=vol)
 
 
+def deep_weighted_randomized(cal, test, alpha, yscale, r_cal, r_test, u):
+    """deep_weighted with the randomized threshold weighted_quantile_rand (u: one uniform per test row;
+    rows that belong to the same test input must share it). An empty region has volume 0 and covers nothing."""
+    q = cal['Y'].shape[1]
+    s_c = (whiten(cal['mu'], cal['L'], cal['Y']) ** 2).sum(1)
+    thr = weighted_quantile_rand(s_c, r_cal, r_test, alpha, u)
+    s_t = (whiten(test['mu'], test['L'], test['Y']) ** 2).sum(1)
+    vol = unit_ball_volume(q) * np.maximum(thr, 0.0) ** (q / 2) * det_L(test['L']) * np.prod(yscale)
+    return dict(covered=s_t <= thr, vol=vol, diag=dict(pct_empty=100 * float(np.mean(thr == -np.inf))))
+
+
+def deep_weighted_diag(cal, test, alpha, r_cal, r_test):
+    """Diagnostics of deep_weighted for one test set (in %):
+    bag_level:  mean of weighted_bag_level; with the true ratio it equals the coverage up to Monte Carlo error
+    cov_finite: coverage among the test points whose region is bounded."""
+    s_c = (whiten(cal['mu'], cal['L'], cal['Y']) ** 2).sum(1)
+    s_t = (whiten(test['mu'], test['L'], test['Y']) ** 2).sum(1)
+    thr = weighted_quantile_inf(s_c, r_cal, r_test, alpha)
+    fin = np.isfinite(thr)
+    return dict(bag_level=100 * float(np.mean(weighted_bag_level(s_c, r_cal, s_t, r_test, alpha))),
+                cov_finite=100 * float(np.mean(s_t[fin] <= thr[fin])) if fin.any() else np.nan)
+
+
 def _shrink(S, lam):
-    """S <- (1 - lam) S + lam I [implementation choice]: for whitened residuals the target covariance is I_q
+    """S <- (1 - lam) S + lam I [my choice]: for whitened residuals the target covariance is I_q
     (exactly so when the network has learned the conditional mean and covariance)."""
     if not lam:
         return S
@@ -547,8 +646,8 @@ def deep_euc(cal, test, alpha, yscale, r_cal, B, rng, scheme='text', shrink=0.0,
     recomputed on each resample. Region: ellipse centred at f(x) + L(x) u_bar_c with shape
     L(x) S_c L(x)^T, so it adapts to x like [BBJB] and is shift-corrected like [GL].
 
-    shrink: S_c <- (1 - shrink) S_c + shrink I in the score and in every resample (_shrink) [implementation choice].
-    groups: patient id per calibration record -> patient-level resampling [implementation choice], as
+    shrink: S_c <- (1 - shrink) S_c + shrink I in the score and in every resample (_shrink) [my choice].
+    groups: patient id per calibration record -> patient-level resampling [my choice], as
             cpshift.EUcLR._grouped: cluster bootstrap of patients (from P_hat), pseudo-test record drawn
             with prob. proportional to r among records of patients not drawn (out-of-bag, from Q_hat).
     whitening: 'cholesky' (default; all reported results), 'sym' or 'cor' (whitening_matrices). The rule
@@ -598,7 +697,7 @@ def random_directions(n_dir, d, rng):
 
 
 def wsc(Xs, covered_list, directions, delta, grid):
-    """Worst-slab coverage. [implementation choice] slab end points restricted to a quantile grid."""
+    """Worst-slab coverage. [my choice] slab end points restricted to a quantile grid."""
     n = len(Xs)
     m = int(math.ceil(delta * n))
     cut = np.unique(np.linspace(0, n, grid + 1).round().astype(int))
@@ -634,6 +733,6 @@ def assign(X, C):
 
 
 def cec_x(labels, covered, J, alpha):
-    """[our reading of KBNC Eq. 12] mean over test points of (cluster coverage - (1 - alpha))^2."""
+    """[my reading of KBNC Eq. 12] mean over test points of (cluster coverage - (1 - alpha))^2."""
     cov_j = np.array([covered[labels == j].mean() if np.any(labels == j) else np.nan for j in range(J)])
     return np.nanmean((cov_j[labels] - (1 - alpha)) ** 2)

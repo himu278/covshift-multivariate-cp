@@ -77,7 +77,7 @@ logaxis(ax[1])
 ax[0].set_title("(a) Parkinson's: coverage (%)", fontsize=8)
 ax[1].set_title("(b) Parkinson's: median area (log)", fontsize=8)
 ax[2].set_title("(c) S2: coverage (%)", fontsize=8)
-ax[3].set_title("(d) S2: mean $|c(x)-0.9|$ (%)", fontsize=8)
+ax[3].set_title("(d) S2: mean $|\\gamma(x)-0.9|$ (%)", fontsize=8)
 for a in ax[:2]:
     a.set_xlabel('shift intensity $k$')
 for a in ax[2:]:

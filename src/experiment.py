@@ -17,11 +17,37 @@ import otgeo
 METHODS = ['SCP-L2-LR', 'WCP-L2-LR', 'EU', 'EUc-LR', 'OTCP', 'GRCP',
            'Deep-LocalCov', 'Deep-LocalCov + WCP (ours)', 'Deep-LocalCov + EUc (ours)']
 
-# [implementation choice] shift-corrected versions of the two exchangeable baselines: the same OTCP / GRCP
+# [my choice] shift-corrected versions of the two exchangeable baselines: the same OTCP / GRCP
 # scores, calibrated with the weighted quantile of [TBCR] instead of the plain split quantile.
 # The OT map and the rank estimator are still fitted on unweighted hold-out data.
 WEIGHTED_BASELINES = ['OTCP + WCP', 'GRCP + WCP']
 METHODS_ALL = METHODS + WEIGHTED_BASELINES
+
+# Rows added for the 2000-replication run (December 2026). They are computed after the earlier rows and
+# every random number they need comes from a generator of their own (cpshift.extra_rng), so the earlier
+# rows of every result file are unchanged.
+WCP, EUC = 'Deep-LocalCov + WCP (ours)', 'Deep-LocalCov + EUc (ours)'
+WCP_ORACLE, EUC_ORACLE = 'Deep-LocalCov + WCP, oracle r', 'Deep-LocalCov + EUc, oracle r'
+WCP_MAX = 'Deep-LocalCov + WCP-max'                    # max-weight calibration (Proposition 1), as in notebooks 09 / 10
+WCP_RAND = 'Deep-LocalCov + WCP, randomized'           # randomized weighted quantile (cpshift.weighted_quantile_rand)
+WCP_RAND_ORACLE = WCP_RAND + ', oracle r'
+WCP_QUAD = 'Deep-LocalCov + WCP, quadratic ratio'      # logistic ratio with squared inputs (cpshift.fit_density_ratio_quad)
+EUC_QUAD = 'Deep-LocalCov + EUc, quadratic ratio'
+EUC_PAT = 'Deep-LocalCov + EUc, patient resampling'    # as in notebook 09, here on the splits of notebook 07
+EUC_PAT_UNIT = EUC_PAT + ', unit weights'              # the same resampling without the density-ratio weights
+EXTRA_METHODS = [WCP_MAX, WCP_RAND, WCP_RAND_ORACLE, EUC_PAT, EUC_PAT_UNIT]
+PATIENT_DESIGN_ID = dict(random=0, age=1, sex=2)
+
+
+def _ratio_with_cap(Xtr, Xte, cfg):
+    """The density ratio used by run() / run_patient_shift() and, if the weights are capped
+    (cfg['RATIO_CLIP']), the share (%) of the test mass that the cap removes: the mean over the test
+    inputs of 1 - min{r, cap} / r."""
+    r_hat = cp.fit_density_ratio(Xtr, Xte)          # from the unlabeled test inputs
+    if not cfg.get('RATIO_CLIP'):
+        return r_hat, np.nan
+    r_cap = cp.clip_ratio(r_hat, Xtr, cfg['RATIO_CLIP'])     # weight clipping (notebook 08), all weighted methods
+    return r_cap, 100 * float(np.mean(1 - r_cap(Xte) / r_hat(Xte)))
 
 
 class FittedMethods:
@@ -42,7 +68,7 @@ class FittedMethods:
         self.Xc = Xtr[self.net.cal_idx]
         self.cal = self.net.outputs(self.Xc, Ytr[self.net.cal_idx])
 
-        # OTCP / GRCP: [implementation choice] the deep calibration half is split again into hold-out (map /
+        # OTCP / GRCP: [my choice] the deep calibration half is split again into hold-out (map /
         # rank estimation) and calibration -- the three-way split of Klein et al. Sec. 3.1.
         Zc = self.cal['Y'] - self.cal['mu']
         if groups is None:
@@ -65,8 +91,9 @@ class FittedMethods:
         self.ot_area, self.ot_edge = otgeo.area_from_mask(self.ot_G <= self.q_ot, self.cell, self.edge)
         self.yscale = np.prod(self.net.ys)
 
-    def evaluate(self, Xte, Yte, r_fn, rng, vol_idx, oracle_r=None):
-        """vol_idx: indices of test inputs whose GRCP region area is computed on the grid."""
+    def evaluate(self, Xte, Yte, r_fn, rng, vol_idx, oracle_r=None, u=None, stream=None):
+        """vol_idx: indices of test inputs whose GRCP region area is computed on the grid.
+        u, stream: if u is given, the rows added for the 2000-replication run are computed as well (_extras)."""
         a, cfg, net = self.alpha, self.cfg, self.net
         test = net.outputs(Xte, Yte)
         Zt = test['Y'] - test['mu']
@@ -112,7 +139,29 @@ class FittedMethods:
                                                                     oracle_r(self.Xc), oracle_r(Xte))
             res['Deep-LocalCov + EUc, oracle r'] = cp.deep_euc(self.cal, test, a, net.ys, oracle_r(self.Xc),
                                                                cfg['B'], rng, 'text')
+        if u is not None:
+            self._extras(res, test, Xte, r_fn, oracle_r, u, stream)
         return res
+
+    def _extras(self, res, test, Xte, r_fn, oracle_r, u, stream):
+        """Rows and diagnostics added for the 2000-replication run; nothing here draws from the generator
+        of the replication. u: one uniform per test row (the rows of one test input share it).
+        stream = (seed, replication, setting ids ...) for cpshift.extra_rng."""
+        a, cfg, net = self.alpha, self.cfg, self.net
+        rc, rt = r_fn(self.Xc), r_fn(Xte)
+        res[WCP]['diag'] = cp.deep_weighted_diag(self.cal, test, a, rc, rt)
+        res[WCP_MAX] = cp.deep_weighted(self.cal, test, a, net.ys, rc, rt, max_weight=True)
+        res[WCP_RAND] = cp.deep_weighted_randomized(self.cal, test, a, net.ys, rc, rt, u)
+        if oracle_r is not None:
+            ro_c, ro_t = oracle_r(self.Xc), oracle_r(Xte)
+            res[WCP_ORACLE]['diag'] = cp.deep_weighted_diag(self.cal, test, a, ro_c, ro_t)
+            res[WCP_RAND_ORACLE] = cp.deep_weighted_randomized(self.cal, test, a, net.ys, ro_c, ro_t, u)
+        if self.groups is not None:
+            g = self.groups[net.cal_idx]
+            res[EUC_PAT] = cp.deep_euc(self.cal, test, a, net.ys, rc, cfg['B'],
+                                       cp.extra_rng(stream[0], 'patient', *stream[1:]), groups=g)
+            res[EUC_PAT_UNIT] = cp.deep_euc(self.cal, test, a, net.ys, np.ones(len(rc)), cfg['B'],
+                                            cp.extra_rng(stream[0], 'patient_unit', *stream[1:]), groups=g)
 
 
 def run(X_all, Y_all, sampler, cfg, cc, deep_module, log=print, methods=METHODS):
@@ -130,17 +179,19 @@ def run(X_all, Y_all, sampler, cfg, cc, deep_module, log=print, methods=METHODS)
         for k in cfg['K_VALUES']:
             te = sampler.sample(X_all, pool, k, min(cfg['N_TEST'], len(pool)), rng, replace=False)
             Xte, Yte = X_all[te], Y_all[te]
-            r_hat = cp.fit_density_ratio(Xtr, Xte)          # from the unlabeled test inputs
-            if cfg.get('RATIO_CLIP'):                        # weight clipping (notebook 08), all weighted methods
-                r_hat = cp.clip_ratio(r_hat, Xtr, cfg['RATIO_CLIP'])
+            r_hat, cap_removed = _ratio_with_cap(Xtr, Xte, cfg)
             vol_idx = rng.choice(len(Xte), size=min(cfg['GRCP_VOL_POINTS'], len(Xte)), replace=False)
-            res = fm.evaluate(Xte, Yte, r_hat, rng, vol_idx)
+            sid = (cfg['SEED'], rep, int(round(100 * k)))
+            u = cp.extra_rng(sid[0], 'randomized', *sid[1:]).uniform(size=len(Xte))
+            res = fm.evaluate(Xte, Yte, r_hat, rng, vol_idx, u=u, stream=sid)
+            names = list(methods) + [m for m in EXTRA_METHODS if m in res and m not in methods]
+            ess_cal = cp.ess(r_hat(fm.Xc))
 
             Xs = cp.standardize_from(Xtr, Xte)
-            w = cp.wsc(Xs, [res[m]['covered'].astype(float) for m in methods],
+            w = cp.wsc(Xs, [res[m]['covered'].astype(float) for m in names],
                        cp.random_directions(cc['WSC_N_DIR'], Xte.shape[1], rng), cc['WSC_DELTA'], cc['WSC_GRID'])
             lab = cp.assign(Xs, centers)
-            for m, wv in zip(methods, w):
+            for m, wv in zip(names, w):
                 v = res[m]['vol']
                 fin = np.isfinite(v)
                 rows.append(dict(rep=rep, k=k, method=m, n_test=len(Yte),
@@ -150,13 +201,15 @@ def run(X_all, Y_all, sampler, cfg, cc, deep_module, log=print, methods=METHODS)
                                  pct_infinite=100 * (1 - fin.mean()),
                                  WSC=100 * wv,
                                  CEC_X=1e4 * cp.cec_x(lab, res[m]['covered'].astype(float), cc['CEC_J'], a),
-                                 grid_edge_hit=res[m].get('edge', 0.0)))
+                                 grid_edge_hit=res[m].get('edge', 0.0),
+                                 ess_cal=ess_cal, cap_removed=cap_removed, **res[m].get('diag', {})))
         log(f"rep {rep + 1}/{cfg['N_REPS']} done | deep epochs={len(fm.net.hist)} | elapsed {time.time() - t0:.0f}s")
     return pd.DataFrame(rows)
 
 
 def summarize(df, order=METHODS, keys=('method', 'k')):
-    order = [m for m in order if m in set(df.method)] + [m for m in METHODS_ALL if m in set(df.method) and m not in order]
+    order = [m for m in order if m in set(df.method)] + [m for m in METHODS_ALL + EXTRA_METHODS
+                                                         if m in set(df.method) and m not in order]
     """Volume: median over splits of the per-split median area (robust); the mean is kept too."""
     by_k = (df.groupby(list(keys))
             .agg(coverage=('coverage', 'mean'), coverage_sd=('coverage', 'std'),
@@ -178,7 +231,7 @@ def patient_groups(df, design, rng):
     design = 'random' : patients split at random into two halves (no systematic shift; measures
                         the effect of testing on new patients only)
              'age'    : source = patients younger than the median patient age, target = the others
-             'sex'    : source = sex 0, target = sex 1 (UCI coding: 0 = male, 1 = female [our reading])
+             'sex'    : source = sex 0, target = sex 1 (UCI coding: 0 = male, 1 = female [my reading])
     """
     pat = df.groupby('subject#')[['age', 'sex']].first()
     ids = pat.index.to_numpy()
@@ -214,20 +267,21 @@ def run_patient_shift(df, X_all, Y_all, designs, cfg, cc, deep_module, log=print
             Xtr, Ytr, Xte, Yte = X_all[tr], Y_all[tr], X_all[te], Y_all[te]
             fm = FittedMethods(Xtr, Ytr, cfg, rng, deep_module, cfg['SEED'] + rep,
                                groups=subj[tr] if grouped_cal else None)
-            r_hat = cp.fit_density_ratio(Xtr, Xte)
-            if cfg.get('RATIO_CLIP'):
-                r_hat = cp.clip_ratio(r_hat, Xtr, cfg['RATIO_CLIP'])
+            r_hat, cap_removed = _ratio_with_cap(Xtr, Xte, cfg)
             rc = r_hat(fm.Xc)
             ess = rc.sum() ** 2 / (rc ** 2).sum()          # effective sample size of calibration weights
             vol_idx = rng.choice(len(Xte), size=min(cfg['GRCP_VOL_POINTS'], len(Xte)), replace=False)
-            res = fm.evaluate(Xte, Yte, r_hat, rng, vol_idx)
+            sid = (cfg['SEED'], rep, 100_000 + PATIENT_DESIGN_ID[design])
+            u = cp.extra_rng(sid[0], 'randomized', *sid[1:]).uniform(size=len(Xte))
+            res = fm.evaluate(Xte, Yte, r_hat, rng, vol_idx, u=u, stream=sid)
+            names = list(methods) + [m for m in EXTRA_METHODS if m in res and m not in methods]
 
             Xs = cp.standardize_from(Xtr, Xte)
             centers = cp.kmeanspp(cp.standardize_from(Xtr, Xtr), cc['CEC_J'], rng)
-            w = cp.wsc(Xs, [res[m]['covered'].astype(float) for m in methods],
+            w = cp.wsc(Xs, [res[m]['covered'].astype(float) for m in names],
                        cp.random_directions(cc['WSC_N_DIR'], Xte.shape[1], rng), cc['WSC_DELTA'], cc['WSC_GRID'])
             lab = cp.assign(Xs, centers)
-            for m, wv in zip(methods, w):
+            for m, wv in zip(names, w):
                 v = res[m]['vol']
                 fin = np.isfinite(v)
                 rows.append(dict(design=design, grouped_cal=grouped_cal, rep=rep, method=m,
@@ -238,7 +292,8 @@ def run_patient_shift(df, X_all, Y_all, designs, cfg, cc, deep_module, log=print
                                  volume_mean_finite=v[fin].mean() if fin.any() else np.nan,
                                  pct_infinite=100 * (1 - fin.mean()), WSC=100 * wv,
                                  CEC_X=1e4 * cp.cec_x(lab, res[m]['covered'].astype(float), cc['CEC_J'], a),
-                                 grid_edge_hit=res[m].get('edge', 0.0)))
+                                 grid_edge_hit=res[m].get('edge', 0.0),
+                                 cap_removed=cap_removed, **res[m].get('diag', {})))
             log(f"{design} rep {rep + 1}/{cfg['N_REPS']} | patients {len(src)}->{len(tgt)} | "
                 f"ESS {ess:.0f}/{len(rc)} | elapsed {time.time() - t0:.0f}s")
     return pd.DataFrame(rows)
@@ -301,17 +356,17 @@ def run_ratio_ablation(df, X_all, Y_all, settings, variants, cfg, cc, deep_modul
 
 # ----------------------------------------------------------------------------------------------
 # Notebooks 09 and 10: variants of the proposed methods only (the network is the expensive part, so
-# the baselines are not refitted here). Added Nov 12, 2026, after the theory revision (paper
+# the baselines are not refitted here). Added Nov 12, 2026, after the theory revision (journal draft
 # Section 4, v1).
 #   WCP-max        : max-weight calibration (Proposition 1) -- test weight = largest of all weights.
 #                    With heavy weights the largest weight dominates and the region is unbounded, so
-#                    'WCP-max, clipped 99%' applies it to weights capped at the 99% quantile [implementation choice];
+#                    'WCP-max, clipped 99%' applies it to weights capped at the 99% quantile [my choice];
 #                    Proposition 1 still holds, with Delta_w computed for the clipped weights
 #   cross-fit ratio: the density ratio is fitted on the network-training inputs (never used for
 #                    calibration) and on one half of the test inputs, and used for the other half,
 #                    so that the weights do not depend on the calibration or the test point
-#                    (the "fixed weights" assumption of Theorem 1; Remark 2) [implementation choice]
-#   EUc-shrink     : S_c shrunk towards I_q (whitened residuals) [implementation choice: lambda = EUC_SHRINK]
+#                    (the "fixed weights" assumption of Theorem 1; Remark 2) [my choice]
+#   EUc-shrink     : S_c shrunk towards I_q (whitened residuals) [my choice of lambda = EUC_SHRINK]
 #   EUc (patient resampling): Algorithm 1 with patient-level resampling (grouped data only)
 # ----------------------------------------------------------------------------------------------
 VARIANT_METHODS = ['Deep-LocalCov', 'Deep-LocalCov + WCP (ours)', 'Deep-LocalCov + WCP-max',
@@ -321,7 +376,7 @@ VARIANT_METHODS = ['Deep-LocalCov', 'Deep-LocalCov + WCP (ours)', 'Deep-LocalCov
 
 
 def crossfit_ratio_weights(X_ref, Xc, Xte, rng, fit=None):
-    """Cross-fitted density ratio [implementation choice]. Test inputs are split in two halves A, B; r_A is fitted
+    """Cross-fitted density ratio [my choice]. Test inputs are split in two halves A, B; r_A is fitted
     on (X_ref, Xte[A]) and gives the calibration and test weights for the test points in B, and vice
     versa. Returns (list of (test indices, r_cal, r_test)), one entry per half."""
     fit = cp.fit_density_ratio if fit is None else fit
@@ -342,15 +397,17 @@ def _merge_halves(parts, n):
 
 
 def deep_variant_results(net, Xtr, Ytr, Xte, Yte, cfg, r_hat, rng_cf, rng_euc, groups=None,
-                         oracle_r=None):
+                         oracle_r=None, u=None, stream=None):
     """All Deep-LC variants for one test set. r_hat: the usual ratio (fitted on Xtr and Xte).
     rng_cf / rng_euc: generators for the cross-fit split and the resampling (kept separate so that
-    adding a variant does not change the others). groups: patient id per training record."""
+    adding a variant does not change the others). groups: patient id per training record.
+    u, stream: if u is given (one uniform per test row), the rows added for the 2000-replication run are
+    computed too, with generators of their own (cpshift.extra_rng with stream = (seed, replication, ids))."""
     a, ys = cfg['ALPHA'], net.ys
     Xc = Xtr[net.cal_idx]
     cal, test = net.outputs(Xc, Ytr[net.cal_idx]), net.outputs(Xte, Yte)
     rc, rt = r_hat(Xc), r_hat(Xte)
-    rcl = cp.clip_ratio(r_hat, Xtr, 0.99)       # [implementation choice] bounded weights keep WCP-max regions finite
+    rcl = cp.clip_ratio(r_hat, Xtr, 0.99)       # [my choice] bounded weights keep WCP-max regions finite
     lam = cfg.get('EUC_SHRINK', 0.5)
     res = {
         'Deep-LocalCov': cp.deep_split(cal, test, a, ys),
@@ -379,6 +436,13 @@ def deep_variant_results(net, Xtr, Ytr, Xte, Yte, cfg, r_hat, rng_cf, rng_euc, g
                                                                     max_weight=True)
     diag = dict(ess_cal=cp.ess(rc), n_cal=len(rc),
                 ess_cal_crossfit=float(np.mean([cp.ess(h[1]) for h in halves])))
+    if u is not None:
+        res[WCP]['diag'] = cp.deep_weighted_diag(cal, test, a, rc, rt)
+        res[WCP_RAND] = cp.deep_weighted_randomized(cal, test, a, ys, rc, rt, u)
+        if groups is not None:
+            res[EUC_PAT_UNIT] = cp.deep_euc(cal, test, a, ys, np.ones(len(rc)), cfg['B'],
+                                            cp.extra_rng(stream[0], 'patient_unit', *stream[1:]),
+                                            groups=groups[net.cal_idx])
     return res, diag
 
 
@@ -395,6 +459,47 @@ def delta_bound(net, X, f_true, T_true):
     q = Sig.shape[1]
     kl2 = np.trace(Sig, axis1=1, axis2=2) - q - np.linalg.slogdet(Sig)[1] + (a ** 2).sum(1)
     return 0.5 * np.sqrt(np.maximum(kl2, 0.0))
+
+
+def heterogeneity_mc(net, scen, beta, c, alpha, rng, n=200_000, bins=40, n_delta=20_000):
+    """Monte Carlo value of Delta_het = d_TV(F_P, F_Q) (manuscript, Eq. (dhet)) for a fitted network.
+    F_P and F_Q are the laws of the score s(X, Y) for X ~ P_X (no shift) and X ~ Q_X (shift c), with
+    Y | X from the design; n pairs are drawn from each. Returned in percentage points:
+      dks_mc         sup_t {F_P(t) - F_Q(t)} (one-sided Kolmogorov distance): not larger than Delta_het,
+                     and it already bounds the coverage loss in the proof of Theorem 1(b)
+      dhet_mc        total variation on `bins` cells of equal pooled mass (biased upwards by sampling noise)
+      dhet_mc_split  the cells where F_P has more mass are chosen on one half of the draws and the
+                     difference of the masses is taken on the other half (biased downwards)
+      loss_pop       F_P(q) - F_Q(q) at the (1 - alpha)-quantile q of F_P: the coverage loss of unweighted
+                     calibration with an infinite calibration sample
+      tau_mc         d_TV(P_X, Q_X) = E_P {1 - w(X)}_+ with the true ratio w
+      EP_delta, EQ_delta   E delta(X) under P_X and under Q_X (Proposition 2(b); Gaussian designs only),
+                     from the first n_delta inputs of each law."""
+    def draw(cc):
+        X = scen.draw_X(n, cc, rng)
+        out = net.outputs(X, scen.draw_Y(X, beta, rng))
+        return X, (cp.whiten(out['mu'], out['L'], out['Y']) ** 2).sum(1)
+    XP, sP = draw(0.0)
+    XQ, sQ = draw(c)
+    pooled = np.sort(np.r_[sP, sQ])
+    FP = np.searchsorted(np.sort(sP), pooled, side='right') / n
+    FQ = np.searchsorted(np.sort(sQ), pooled, side='right') / n
+    edges = np.quantile(pooled, np.linspace(0, 1, bins + 1)[1:-1])
+    h = n // 2
+
+    def hist(s):
+        return np.bincount(np.searchsorted(edges, s), minlength=bins) / len(s)
+    more = hist(sP[:h]) > hist(sQ[:h])
+    q = np.quantile(sP, 1 - alpha)
+    out = dict(dks_mc=100 * float(np.max(FP - FQ)),
+               dhet_mc=100 * 0.5 * float(np.abs(hist(sP) - hist(sQ)).sum()),
+               dhet_mc_split=100 * float(hist(sP[h:])[more].sum() - hist(sQ[h:])[more].sum()),
+               loss_pop=100 * float(np.mean(sP <= q) - np.mean(sQ <= q)),
+               tau_mc=100 * float(np.mean(np.clip(1 - scen.oracle_ratio(c)(XP), 0, None))))
+    if getattr(scen, 'gaussian', False) and hasattr(scen, 'T'):
+        out['EP_delta'] = 100 * float(delta_bound(net, XP[:n_delta], lambda X: scen.f(X, beta), scen.T).mean())
+        out['EQ_delta'] = 100 * float(delta_bound(net, XQ[:n_delta], lambda X: scen.f(X, beta), scen.T).mean())
+    return out
 
 
 def run_synthetic_variants(scen, cfg, deep_module, settings, log=print):
@@ -425,9 +530,18 @@ def run_synthetic_variants(scen, cfg, deep_module, settings, log=print):
             Xrep = np.repeat(Xte, M, axis=0)
             Yrep = scen.draw_Y(Xrep, beta, rng_s)
             # the ratio is estimated from Xu, so the cross-fit uses Xu halves as well: pass Xu-based
-            # fits through a closure on the test inputs [implementation choice]
+            # fits through a closure on the test inputs [my choice]
+            # added rows and diagnostics: generators of their own (cp.extra_rng), nothing drawn from rng / rng_s
+            sid = (cfg['SEED'], rep, n_train, int(round(100 * s['c'])))
+            u = np.repeat(cp.extra_rng(sid[0], 'randomized', *sid[1:]).uniform(size=len(Xte)), M)
             res, diag = _synthetic_variant_results(net, Xtr, Ytr, Xu, Xrep, Yrep, cfg, r_hat, rng_s,
-                                                   scen.oracle_ratio(s['c']))
+                                                   scen.oracle_ratio(s['c']), u=u, stream=sid)
+            het = heterogeneity_mc(net, scen, beta, s['c'], a, cp.extra_rng(sid[0], 'het', *sid[1:]),
+                                   n=cfg.get('HET_N', 200_000))
+            # quantities of the replication and setting, not of a method: written once, in the row of
+            # 'Deep-LocalCov' (empty in the other rows), to keep the result files small
+            for key in ('ess_cal_quad', 'ess_cal_oracle', 'lrt_stat', 'lrt_df'):
+                het[key] = diag.pop(key)
             dbar = np.nan
             if hasattr(scen, 'T'):
                 d_te = delta_bound(net, Xte, lambda X: scen.f(X, beta), scen.T)
@@ -441,12 +555,13 @@ def run_synthetic_variants(scen, cfg, deep_module, settings, log=print):
                                  cond_dev=100 * np.mean(np.abs(cc - (1 - a))),
                                  pct_below_80=100 * np.mean(cc < 0.8),
                                  volume_median=np.median(v), pct_infinite=100 * np.mean(~np.isfinite(v)),
-                                 delta_het_bound=100 * 2 * dbar, **diag))
+                                 delta_het_bound=100 * 2 * dbar, **diag,
+                                 **(het if m == 'Deep-LocalCov' else {}), **r.get('diag', {})))
         log(f"rep {rep + 1}/{cfg['N_REPS']} | elapsed {time.time() - t0:.0f}s")
     return pd.DataFrame(rows)
 
 
-def _synthetic_variant_results(net, Xtr, Ytr, Xu, Xte, Yte, cfg, r_hat, rng, oracle_r):
+def _synthetic_variant_results(net, Xtr, Ytr, Xu, Xte, Yte, cfg, r_hat, rng, oracle_r, u=None, stream=None):
     """As deep_variant_results, but the ratio is estimated from a separate unlabeled sample Xu
     (as in notebook 03), so the cross-fit splits Xu instead of the test inputs: half of Xu with the
     network-training inputs gives one ratio, the other half another; test points use them alternately.
@@ -455,7 +570,7 @@ def _synthetic_variant_results(net, Xtr, Ytr, Xu, Xte, Yte, cfg, r_hat, rng, ora
     Xc = Xtr[net.cal_idx]
     cal, test = net.outputs(Xc, Ytr[net.cal_idx]), net.outputs(Xte, Yte)
     rc, rt = r_hat(Xc), r_hat(Xte)
-    rcl = cp.clip_ratio(r_hat, Xtr, 0.99)       # [implementation choice] bounded weights keep WCP-max regions finite
+    rcl = cp.clip_ratio(r_hat, Xtr, 0.99)       # [my choice] bounded weights keep WCP-max regions finite
     lam = cfg.get('EUC_SHRINK', 0.5)
     rng_euc = np.random.default_rng(rng.integers(2 ** 32))
     res = {
@@ -485,6 +600,23 @@ def _synthetic_variant_results(net, Xtr, Ytr, Xu, Xte, Yte, cfg, r_hat, rng, ora
     res['Deep-LocalCov + WCP, oracle r'] = cp.deep_weighted(cal, test, a, ys, ro_c, ro_t)
     res['Deep-LocalCov + WCP-max, oracle r'] = cp.deep_weighted(cal, test, a, ys, ro_c, ro_t, max_weight=True)
     diag = dict(ess_cal=cp.ess(rc), n_cal=len(rc))
+    if u is not None:
+        # rows added for the 2000-replication run: randomized weighted quantile; logistic ratio with squared
+        # inputs (weighted and resampling calibration); resampling calibration with the true ratio;
+        # deviance statistic of the log-linear ratio model against the model with squares
+        r_q = cp.fit_density_ratio_quad(Xtr, Xu)
+        rq_c, rq_t = r_q(Xc), r_q(Xte)
+        res[WCP]['diag'] = cp.deep_weighted_diag(cal, test, a, rc, rt)
+        res[WCP_ORACLE]['diag'] = cp.deep_weighted_diag(cal, test, a, ro_c, ro_t)
+        res[WCP_RAND] = cp.deep_weighted_randomized(cal, test, a, ys, rc, rt, u)
+        res[WCP_RAND_ORACLE] = cp.deep_weighted_randomized(cal, test, a, ys, ro_c, ro_t, u)
+        res[WCP_QUAD] = cp.deep_weighted(cal, test, a, ys, rq_c, rq_t)
+        res[WCP_QUAD]['diag'] = cp.deep_weighted_diag(cal, test, a, rq_c, rq_t)
+        res[EUC_QUAD] = cp.deep_euc(cal, test, a, ys, rq_c, cfg['B'], cp.extra_rng(stream[0], 'quad', *stream[1:]))
+        res[EUC_ORACLE] = cp.deep_euc(cal, test, a, ys, ro_c, cfg['B'],
+                                      cp.extra_rng(stream[0], 'euc_oracle', *stream[1:]))
+        diag.update(ess_cal_quad=cp.ess(rq_c), ess_cal_oracle=cp.ess(ro_c),
+                    lrt_stat=cp.ratio_deviance(Xtr, Xu, r_hat, r_q), lrt_df=Xtr.shape[1])
     return res, diag
 
 
@@ -517,9 +649,12 @@ def run_real_variants(df, X_all, Y_all, settings, cfg, cc, deep_module, log=prin
             Xte, Yte = X_all[te], Y_all[te]
             r_hat = cp.fit_density_ratio(Xtr, Xte)
             sub_rng = np.random.default_rng([cfg['SEED'], rep, 9])
+            sid = (cfg['SEED'], rep, int(round(100 * val)) if kind == 'tilt' else 100_000 + PATIENT_DESIGN_ID[val])
+            u = cp.extra_rng(sid[0], 'randomized', *sid[1:]).uniform(size=len(Xte))
             res, diag = deep_variant_results(net, Xtr, Ytr, Xte, Yte, cfg, r_hat,
                                              np.random.default_rng(sub_rng.integers(2 ** 32)),
-                                             np.random.default_rng(sub_rng.integers(2 ** 32)), groups=groups)
+                                             np.random.default_rng(sub_rng.integers(2 ** 32)), groups=groups,
+                                             u=u, stream=sid)
             names = list(res)
             Xs = cp.standardize_from(Xtr, Xte)
             w = cp.wsc(Xs, [res[m]['covered'].astype(float) for m in names],
@@ -528,7 +663,7 @@ def run_real_variants(df, X_all, Y_all, settings, cfg, cc, deep_module, log=prin
                 v = res[m]['vol']
                 rows.append(dict(setting=tag, rep=rep, method=m, coverage=100 * res[m]['covered'].mean(),
                                  volume_median=np.median(v), pct_infinite=100 * np.mean(~np.isfinite(v)),
-                                 WSC=100 * wv, **diag))
+                                 WSC=100 * wv, **diag, **res[m].get('diag', {})))
             log(f"{tag} rep {rep + 1}/{cfg['N_REPS']} | ESS {diag['ess_cal']:.0f}/{diag['n_cal']} | "
                 f"elapsed {time.time() - t0:.0f}s")
     return pd.DataFrame(rows)

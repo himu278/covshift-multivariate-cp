@@ -7,3 +7,27 @@ paper_scripts/generated/
 paper_scripts/figs/
 results/*/_chunks*/
 results/_chunks_done/
+# Data: download from UCI (see data/README.md)
+
+# Python / Jupyter
+
+# LaTeX build files (keep .tex, .bib, figures and the final PDF)
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# HPC runs: per-chunk results and job logs (only the combined results/<experiment>/ folders are kept)
+results/*_chunks/
+logs/
+backup_1000/
+results_*.zip

@@ -2,7 +2,7 @@
 
 X in R^5. Training inputs X ~ N(0, 2^2 I). Shift [Gan & Liu 2025, Scenario Ic direction]:
 test inputs X ~ N(c * (1, 1, -1, -1, 0), 2^2 I), so the true density ratio is log-linear and the
-logistic ratio model is correctly specified. Variants added for notebook 10 are marked [implementation choice].
+logistic ratio model is correctly specified. Variants added for notebook 10 are marked [my choice].
 """
 import numpy as np
 
@@ -59,7 +59,7 @@ class S2(Scenario):
 
 
 class S2t(S2):
-    """[implementation choice] S2 with heavy-tailed noise: W has independent Student-t(3) coordinates scaled to unit
+    """[my choice] S2 with heavy-tailed noise: W has independent Student-t(3) coordinates scaled to unit
     variance. The network's Gaussian likelihood is then misspecified (no delta bound)."""
     gaussian = False
 
@@ -68,7 +68,7 @@ class S2t(S2):
 
 
 class S2quad(S2):
-    """[implementation choice] S2 with a shift whose density ratio is NOT log-linear, so the logistic ratio model is
+    """[my choice] S2 with a shift whose density ratio is NOT log-linear, so the logistic ratio model is
     misspecified: test inputs have X1 ~ N(c, (2 * (1 + c / 2))^2) (mean and scale shift in X1), the other
     coordinates as in training. The true ratio is log-quadratic in X1."""
 
@@ -87,7 +87,7 @@ class S2quad(S2):
 
 
 class S3(Scenario):
-    """[implementation choice] three responses: S2 for the first two, mu3 = sin(beta_3^T X); the third noise
+    """[my choice] three responses: S2 for the first two, mu3 = sin(beta_3^T X); the third noise
     coordinate has scale 0.5 + 0.5|X4| and correlation 0.5 tanh(X5 / 2) with the first."""
     q = 3
 

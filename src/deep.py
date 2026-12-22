@@ -107,7 +107,7 @@ class DeepLocalCov:
             n_va = int(n_fit * cfg['DEEP_VAL_FRAC'])
             va_i, tr_i = fit_i[:n_va], fit_i[n_va:]
         else:
-            # [implementation choice] patient-grouped split: calibration and early-stopping patients are
+            # [my choice] patient-grouped split: calibration and early-stopping patients are
             # different from the patients the network is trained on
             fit_i, self.cal_idx = _group_split(groups, 1 - cfg['DEEP_CAL_FRAC'], rng)
             va_sub, tr_sub = _group_split(groups[fit_i], cfg['DEEP_VAL_FRAC'], rng)
