@@ -54,16 +54,18 @@ def check(df, name):
         raise RuntimeError(f"{name}: methods missing from the summary: {missing}")
 
 
-plt.rcParams.update({'font.size': 8})
+plt.rcParams.update({'font.size': 9})
 
-# ---------------- Figure 1: Parkinson's (notebook 06) and synthetic S2 (notebook 03) ----------------
+# ---------------- Figure 1: Parkinson's (notebook 06) and synthetic scenario Het (notebook 03) ----------------
+# (the result files call this scenario 'S2')
 park = pd.read_csv(os.path.join(RES, "weighted_baselines", "summary_by_k.csv"))
 syn = pd.read_csv(os.path.join(RES, "synthetic", "summary.csv"))
 s2 = syn[syn.scenario == 'S2']
 check(park, "weighted_baselines")
 check(s2, "synthetic S2")
 
-fig, ax = plt.subplots(1, 4, figsize=(7.0, 2.0))
+fig, ax = plt.subplots(2, 2, figsize=(6.3, 4.6))
+ax = ax.ravel()
 for m in STYLE:
     p = park[park.method == m].sort_values('k')
     ax[0].plot(p.k, p.coverage, **kw(m))
@@ -74,10 +76,10 @@ for m in STYLE:
 for a in (ax[0], ax[2]):
     a.axhline(90, color='k', lw=0.8, ls=':')
 logaxis(ax[1])
-ax[0].set_title("(a) Parkinson's: coverage (%)", fontsize=8)
-ax[1].set_title("(b) Parkinson's: median area (log)", fontsize=8)
-ax[2].set_title("(c) S2: coverage (%)", fontsize=8)
-ax[3].set_title("(d) S2: mean $|\\gamma(x)-0.9|$ (%)", fontsize=8)
+ax[0].set_title("(a) Parkinson's: coverage (%)", fontsize=9)
+ax[1].set_title("(b) Parkinson's: median area (log)", fontsize=9)
+ax[2].set_title("(c) Het: coverage (%)", fontsize=9)
+ax[3].set_title("(d) Het: mean $|\\gamma(x)-0.9|$ (%)", fontsize=9)
 for a in ax[:2]:
     a.set_xlabel('shift intensity $k$')
 for a in ax[2:]:
@@ -85,8 +87,8 @@ for a in ax[2:]:
 for a in ax:
     a.grid(alpha=0.25, lw=0.5)
 h, l = ax[0].get_legend_handles_labels()
-fig.legend(h, l, loc='lower center', ncol=6, fontsize=6.5, frameon=False, bbox_to_anchor=(0.5, -0.22))
-plt.tight_layout(pad=0.3, w_pad=0.6)
+fig.legend(h, l, loc='lower center', ncol=4, fontsize=8, frameon=False, bbox_to_anchor=(0.5, -0.13))
+plt.tight_layout(pad=0.3, w_pad=0.8, h_pad=0.8)
 fig.savefig(os.path.join(OUT, "fig_shift_curves.pdf"), bbox_inches='tight')
 fig.savefig(os.path.join(OUT, "fig_shift_curves.png"), dpi=200, bbox_inches='tight')  # for README
 plt.close(fig)
@@ -114,7 +116,7 @@ for a in ax[-1]:
 for a in ax.ravel():
     a.grid(alpha=0.25, lw=0.5)
 h, l = ax[0, 0].get_legend_handles_labels()
-fig.legend(h, l, loc='lower center', ncol=6, fontsize=6.5, frameon=False, bbox_to_anchor=(0.5, -0.09))
+fig.legend(h, l, loc='lower center', ncol=4, fontsize=8, frameon=False, bbox_to_anchor=(0.5, -0.13))
 plt.tight_layout(pad=0.3)
 fig.savefig(os.path.join(OUT, "fig_other_datasets.png"), dpi=300, bbox_inches='tight')
 plt.close(fig)

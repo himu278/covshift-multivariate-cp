@@ -9,6 +9,11 @@ Code and results for the paper by Umma Hafsah Himu, Taiwo Michael Ayeni and Yich
 > 2000 replicates or splits, with the new rows and diagnostics (randomized weighted quantile, exact level of
 > the weighted quantile, max-weight calibration, logistic ratio with squared inputs and a likelihood-ratio test,
 > Monte Carlo estimate of the heterogeneity term, patient resampling with and without weights).
+>
+> **Note (22 December 2026).** A seeding error in `run_synthetic_variants` (`src/experiment.py`) gave the
+> scenario draws at shift c = 0 the same random stream as the training data. It is fixed in the code; the results
+> of notebooks 09 (`results/theory_checks`) and 10 (`results/extra_simulations`) were produced before the fix and
+> will be replaced after they are rerun. All other results are unaffected.
 
 A neural network estimates the conditional mean and the Cholesky factor of the conditional covariance of a
 multivariate response. Its whitened residual gives an elliptical conformal region whose centre, size and

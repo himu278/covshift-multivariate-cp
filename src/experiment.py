@@ -522,7 +522,9 @@ def run_synthetic_variants(scen, cfg, deep_module, settings, log=print):
                 nets.clear()
                 nets[(rep, n_train)] = deep_module.DeepLocalCov(Xtr, Ytr, cfg, rng, cfg['SEED'] + rep)
             net = nets[(rep, n_train)]
-            rng_s = np.random.default_rng([cfg['SEED'], rep, n_train, int(round(100 * s['c']))])
+            # the entry 1 keeps this key from ending in 0: NumPy's SeedSequence ignores trailing zeros, so
+            # [SEED, rep, n_train, 0] would give the same stream as the training generator above at c = 0
+            rng_s = np.random.default_rng([cfg['SEED'], rep, n_train, 1, int(round(100 * s['c']))])
             Xu = scen.draw_X(cfg['N_UNLABELED'], s['c'], rng_s)
             r_hat = cp.fit_density_ratio(Xtr, Xu)
             Xte = scen.draw_X(cfg['N_TEST_X'], s['c'], rng_s)

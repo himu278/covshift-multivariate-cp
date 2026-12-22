@@ -224,7 +224,8 @@ for cc, key in [(0.5, 'c05'), (1.0, 'c10'), (1.5, 'c15')]:
     put(f"tvx.{key}", f(100 * (2 * stats.norm.cdf(cc / 2) - 1), 1))
 cols = [('S2', 500), ('S2', 4000), ('S2-t3', 1000), ('S2-quad', 1000), ('S3', 1000)]
 ext_rows = [(LC, 'Deep-LC'), (WCP, 'Deep-LC + WCP'), ('Deep-LocalCov + WCP, oracle r', '\\quad Deep-LC + WCP, true ratio'),
-            ('Deep-LocalCov + WCP-max, clipped 99%', 'max weight, capped 99\\%'), (EUC, 'Deep-LC + EUc')]
+            ('Deep-LocalCov + WCP-max, clipped 99%', 'max weight, capped 99\\%'), (EUC, 'Deep-LC + EUc'),
+            ('Deep-LocalCov + EUc, oracle r', '\\quad Deep-LC + EUc, true ratio')]
 rows = []
 for m, lab in ext_rows:
     cells = [f"{f(E.loc[(sc, n, m, 1.5), 'coverage'], 1)} ({E.loc[(sc, n, m, 1.5), 'area']:.0f})" for sc, n in cols]
@@ -233,7 +234,7 @@ write("tab_extra.tex", "\n".join(rows) + "\n")
 keymap = {('S2', 500): 'n500', ('S2', 4000): 'n4000', ('S2-t3', 1000): 't3', ('S2-quad', 1000): 'quad', ('S3', 1000): 'q3'}
 for (sc, n), kk in keymap.items():
     for m, mk in [(LC, 'lc'), (WCP, 'wcp'), ('Deep-LocalCov + WCP, oracle r', 'wcptrue'), (EUC, 'euc'),
-                  ('Deep-LocalCov + WCP-max, clipped 99%', 'maxcap')]:
+                  ('Deep-LocalCov + EUc, oracle r', 'euctrue'), ('Deep-LocalCov + WCP-max, clipped 99%', 'maxcap')]:
         put(f"ext.{kk}.{mk}.cov", f(E.loc[(sc, n, m, 1.5), 'coverage'], 1))
     put(f"ext.{kk}.wcp.unb", f(E.loc[(sc, n, WCP, 1.5), 'pct_infinite'], 1))
 q = [E.loc[('S2-quad', 1000, m, 1.5), 'coverage'] for m in [WCP, EUC, 'Deep-LocalCov + WCP-max, clipped 99%']]
@@ -262,7 +263,8 @@ for m in BASE + ['MID', WCP, RND, MAXW, EUC]:
 write("tab_park.tex", "\n".join(rows) + "\n")
 allp = BASE + [WCP, EUC]
 for k in [0, 7]:
-    sd = P.xs(k, level='k').loc[allp, 'coverage_sd']
+    # standard deviation over splits for every row shown in Table 3
+    sd = P.xs(k, level='k').loc[allp + [RND, MAXW], 'coverage_sd']
     put(f"park.k{k}.sdmin", f(sd.min(), 1))
     put(f"park.k{k}.sdmax", f(sd.max(), 1))
 for m in allp:
@@ -365,8 +367,9 @@ sds = [D.loc[(m, k), 'coverage_sd'] for m in ['Deep-LC + WCP', 'Deep-LC + EUc'] 
 eucl = [D.loc[('EUc-LR', k), 'coverage'] for k in ks]
 put("str.EUcLR.covmin", f(min(eucl), 1))
 put("str.EUcLR.covmax", f(max(eucl), 1))
-put("str.sd.k7", f(min(D.loc[(m, 7), 'coverage_sd'] for m in ['Deep-LC + WCP', 'Deep-LC + EUc']), 1))
-put("str.sd.k20", f(max(D.loc[(m, 20), 'coverage_sd'] for m in ['Deep-LC + WCP', 'Deep-LC + EUc']), 1))
+for m, key in [('Deep-LC + WCP', 'wcp'), ('Deep-LC + EUc', 'euc')]:
+    for k in [7, 20]:
+        put(f"str.{key}.sd.k{k}", f(D.loc[(m, k), 'coverage_sd'], 1))
 
 # =========================================================================================
 # 5. Patient shifts (notebook 07; grouped and record-level calibration)
@@ -412,6 +415,13 @@ for dsg in ['random', 'age', 'sex']:
     d, p = paired(pg, {'design': dsg}, WCP, LC, 'coverage')
     put(f"pat.{dsg}.wcp.lc", f(d, 2).replace('-', '$-$'))
     put(f"pat.{dsg}.wcp.lc.p", pval(p))
+    # 95% confidence interval of the mean paired difference (normal approximation)
+    xa = pg[(pg.design == dsg) & (pg.method == WCP)].set_index('rep')['coverage'].astype(float)
+    xb = pg[(pg.design == dsg) & (pg.method == LC)].set_index('rep')['coverage'].astype(float)
+    xd = (xa - xb.loc[xa.index]).to_numpy()
+    hw = 1.96 * xd.std(ddof=1) / np.sqrt(len(xd))
+    put(f"pat.{dsg}.wcp.lc.lo", f(xd.mean() - hw, 2).replace('-', '$-$'))
+    put(f"pat.{dsg}.wcp.lc.hi", f(xd.mean() + hw, 2).replace('-', '$-$'))
 put("pat.wcp.otcpw.pmax", pval(max(POT)))
 put("pat.sex.ratio.euc.lc", f(G.loc[('sex', EUC), 'area'] / G.loc[('sex', LC), 'area'], 1))
 others = [m for m in BASE + [EUC] if m != LC]

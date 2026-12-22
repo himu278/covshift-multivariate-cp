@@ -52,7 +52,9 @@ def ellipsoid_volume(t, S):
 def split_quantile(scores, alpha):
     """Split-conformal threshold: the ceil((n+1)(1-alpha))-th smallest score ([BBJB] Eq. 2)."""
     n = len(scores)
-    k = min(int(math.ceil((n + 1) * (1 - alpha))), n)
+    k = int(math.ceil((n + 1) * (1 - alpha)))
+    if k > n:                       # too few calibration points for this level: the region is unbounded
+        return np.inf
     return np.sort(scores)[k - 1]
 
 
