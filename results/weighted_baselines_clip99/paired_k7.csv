@@ -1,13 +1,13 @@
 comparison,metric,mean_diff,n,p_t
-Deep-LocalCov + WCP (ours) - OTCP + WCP,coverage,0.7302,1000,0.0
-Deep-LocalCov + WCP (ours) - OTCP + WCP,volume_median,-32.2015,1000,0.0
-Deep-LocalCov + WCP (ours) - OTCP + WCP,WSC,1.4258,1000,0.0
-Deep-LocalCov + WCP (ours) - GRCP + WCP,coverage,0.7063,1000,0.0
-Deep-LocalCov + WCP (ours) - GRCP + WCP,volume_median,-1599.7276,1000,0.0
-Deep-LocalCov + WCP (ours) - GRCP + WCP,WSC,1.0907,1000,0.0021
-Deep-LocalCov + EUc (ours) - OTCP + WCP,coverage,0.9686,1000,0.0
-Deep-LocalCov + EUc (ours) - OTCP + WCP,volume_median,2834.7303,1000,0.0
-Deep-LocalCov + EUc (ours) - OTCP + WCP,WSC,2.5879,1000,0.0
-Deep-LocalCov + EUc (ours) - GRCP + WCP,coverage,0.9447,1000,0.0
-Deep-LocalCov + EUc (ours) - GRCP + WCP,volume_median,1267.2043,1000,0.0084
-Deep-LocalCov + EUc (ours) - GRCP + WCP,WSC,2.2528,1000,0.0
+Deep-LocalCov + WCP (ours) - OTCP + WCP,coverage,0.7739,2000,0.0
+Deep-LocalCov + WCP (ours) - OTCP + WCP,volume_median,-24.9813,2000,0.0
+Deep-LocalCov + WCP (ours) - OTCP + WCP,WSC,1.5619,2000,0.0
+Deep-LocalCov + WCP (ours) - GRCP + WCP,coverage,0.5816,2000,0.0
+Deep-LocalCov + WCP (ours) - GRCP + WCP,volume_median,-1622.3191,2000,0.0
+Deep-LocalCov + WCP (ours) - GRCP + WCP,WSC,0.9456,2000,0.0001
+Deep-LocalCov + EUc (ours) - OTCP + WCP,coverage,0.9952,2000,0.0
+Deep-LocalCov + EUc (ours) - OTCP + WCP,volume_median,2534.3406,2000,0.0
+Deep-LocalCov + EUc (ours) - OTCP + WCP,WSC,2.7633,2000,0.0
+Deep-LocalCov + EUc (ours) - GRCP + WCP,coverage,0.8029,2000,0.0
+Deep-LocalCov + EUc (ours) - GRCP + WCP,volume_median,937.0029,2000,0.0087
+Deep-LocalCov + EUc (ours) - GRCP + WCP,WSC,2.147,2000,0.0

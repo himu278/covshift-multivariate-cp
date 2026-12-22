@@ -1,11 +1,16 @@
 method,0.0,0.5,1.0,1.5
-Deep-LocalCov,90.0,89.11,86.41,81.51
-Deep-LocalCov + EUc (ours),90.18,90.32,90.07,88.48
-Deep-LocalCov + EUc-shrink,89.96,90.06,89.82,88.14
-Deep-LocalCov + WCP (ours),90.02,90.21,90.48,91.88
-"Deep-LocalCov + WCP, cross-fit ratio",90.19,90.35,90.66,92.0
-"Deep-LocalCov + WCP, oracle r",90.0,90.2,90.45,91.83
-Deep-LocalCov + WCP-max,90.03,90.69,92.12,95.25
-"Deep-LocalCov + WCP-max, clipped 99%",90.02,90.27,89.95,88.66
-"Deep-LocalCov + WCP-max, cross-fit ratio",90.26,90.86,92.29,95.39
-"Deep-LocalCov + WCP-max, oracle r",90.0,90.67,92.05,95.12
+Deep-LocalCov,90.04,89.16,86.47,81.55
+Deep-LocalCov + EUc (ours),90.27,90.4,90.13,88.54
+"Deep-LocalCov + EUc, oracle r",90.24,90.38,90.12,88.51
+"Deep-LocalCov + EUc, quadratic ratio",90.23,90.42,90.14,88.48
+Deep-LocalCov + EUc-shrink,90.01,90.14,89.89,88.2
+Deep-LocalCov + WCP (ours),90.06,90.27,90.54,91.92
+"Deep-LocalCov + WCP, cross-fit ratio",90.22,90.39,90.7,92.02
+"Deep-LocalCov + WCP, oracle r",90.04,90.24,90.51,91.86
+"Deep-LocalCov + WCP, quadratic ratio",90.09,90.3,90.6,91.94
+"Deep-LocalCov + WCP, randomized",90.02,90.12,90.09,90.02
+"Deep-LocalCov + WCP, randomized, oracle r",90.02,90.1,90.07,89.95
+Deep-LocalCov + WCP-max,90.07,90.76,92.15,95.22
+"Deep-LocalCov + WCP-max, clipped 99%",90.07,90.32,90.02,88.75
+"Deep-LocalCov + WCP-max, cross-fit ratio",90.3,90.91,92.32,95.35
+"Deep-LocalCov + WCP-max, oracle r",90.04,90.71,92.08,95.13

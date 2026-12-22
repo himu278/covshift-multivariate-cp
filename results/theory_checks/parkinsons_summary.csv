@@ -1,43 +1,61 @@
 setting,method,coverage,coverage_sd,volume,pct_infinite,WSC,ess_cal,ess_cal_crossfit
-patient:age,Deep-LocalCov,83.62,8.76,924.62,0.0,51.55,172.82,45.11
-patient:age,Deep-LocalCov + EUc (ours),75.77,12.5,510.82,0.0,42.03,172.82,45.11
-patient:age,"Deep-LocalCov + EUc, patient resampling",92.99,7.42,1240.65,0.0,70.51,172.82,45.11
-patient:age,Deep-LocalCov + EUc-shrink,77.06,11.91,588.8,0.0,44.67,172.82,45.11
-patient:age,Deep-LocalCov + WCP (ours),83.01,11.53,897.69,0.13,54.37,172.82,45.11
-patient:age,"Deep-LocalCov + WCP, cross-fit ratio",79.59,23.21,1116.38,0.11,59.4,172.82,45.11
-patient:age,Deep-LocalCov + WCP-max,87.83,9.85,1134.7,16.41,63.24,172.82,45.11
-patient:age,"Deep-LocalCov + WCP-max, clipped 99%",82.32,8.72,864.14,0.0,49.23,172.82,45.11
-patient:age,"Deep-LocalCov + WCP-max, cross-fit ratio",97.02,6.75,inf,79.89,90.61,172.82,45.11
-patient:sex,Deep-LocalCov,88.18,6.39,1041.54,0.0,43.18,19.38,11.5
-patient:sex,Deep-LocalCov + EUc (ours),90.34,14.15,21225.37,0.0,69.66,19.38,11.5
-patient:sex,"Deep-LocalCov + EUc, patient resampling",97.29,4.46,83230.25,0.0,82.22,19.38,11.5
-patient:sex,Deep-LocalCov + EUc-shrink,91.88,12.21,26984.96,0.0,71.42,19.38,11.5
-patient:sex,Deep-LocalCov + WCP (ours),91.27,14.22,1934.26,11.01,72.69,19.38,11.5
-patient:sex,"Deep-LocalCov + WCP, cross-fit ratio",88.92,17.58,2413.7,8.81,70.91,19.38,11.5
-patient:sex,Deep-LocalCov + WCP-max,99.19,2.65,inf,82.58,95.6,19.38,11.5
-patient:sex,"Deep-LocalCov + WCP-max, clipped 99%",92.02,7.07,1611.17,0.91,55.7,19.38,11.5
-patient:sex,"Deep-LocalCov + WCP-max, cross-fit ratio",99.52,1.94,inf,90.56,97.38,19.38,11.5
-tilt:0,Deep-LocalCov,90.02,1.66,349.69,0.0,70.99,484.6,381.49
-tilt:0,Deep-LocalCov + EUc (ours),90.9,2.28,382.56,0.0,72.71,484.6,381.49
-tilt:0,Deep-LocalCov + EUc-shrink,90.82,2.35,371.61,0.0,72.74,484.6,381.49
-tilt:0,Deep-LocalCov + WCP (ours),90.16,1.7,352.37,0.0,71.23,484.6,381.49
-tilt:0,"Deep-LocalCov + WCP, cross-fit ratio",91.39,2.96,368.61,0.02,74.13,484.6,381.49
-tilt:0,Deep-LocalCov + WCP-max,90.41,1.74,356.34,0.0,71.62,484.6,381.49
-tilt:0,"Deep-LocalCov + WCP-max, clipped 99%",90.16,1.68,352.55,0.0,71.21,484.6,381.49
-tilt:0,"Deep-LocalCov + WCP-max, cross-fit ratio",92.63,3.12,395.74,8.06,76.78,484.6,381.49
-tilt:4,Deep-LocalCov,88.03,2.08,351.71,0.0,62.08,248.9,148.28
-tilt:4,Deep-LocalCov + EUc (ours),91.42,3.01,508.33,0.0,70.27,248.9,148.28
-tilt:4,Deep-LocalCov + EUc-shrink,91.5,3.12,472.9,0.0,70.4,248.9,148.28
-tilt:4,Deep-LocalCov + WCP (ours),91.05,2.93,414.38,0.14,69.04,248.9,148.28
-tilt:4,"Deep-LocalCov + WCP, cross-fit ratio",93.19,4.82,502.75,0.26,76.25,248.9,148.28
-tilt:4,Deep-LocalCov + WCP-max,92.7,3.15,472.59,0.54,72.36,248.9,148.28
-tilt:4,"Deep-LocalCov + WCP-max, clipped 99%",90.43,2.12,405.23,0.0,66.51,248.9,148.28
-tilt:4,"Deep-LocalCov + WCP-max, cross-fit ratio",95.78,3.64,958.18,24.14,83.01,248.9,148.28
-tilt:7,Deep-LocalCov,87.22,2.42,348.43,0.0,59.38,107.0,60.79
-tilt:7,Deep-LocalCov + EUc (ours),91.72,3.91,611.6,0.0,70.31,107.0,60.79
-tilt:7,Deep-LocalCov + EUc-shrink,92.09,4.35,578.03,0.0,71.49,107.0,60.79
-tilt:7,Deep-LocalCov + WCP (ours),92.8,4.48,491.77,0.47,74.48,107.0,60.79
-tilt:7,"Deep-LocalCov + WCP, cross-fit ratio",94.17,5.96,817.6,0.57,79.86,107.0,60.79
-tilt:7,Deep-LocalCov + WCP-max,95.6,3.77,748.4,13.51,81.81,107.0,60.79
-tilt:7,"Deep-LocalCov + WCP-max, clipped 99%",91.5,2.73,461.17,0.0,67.72,107.0,60.79
-tilt:7,"Deep-LocalCov + WCP-max, cross-fit ratio",97.69,3.15,inf,48.86,90.11,107.0,60.79
+patient:age,Deep-LocalCov,83.88,8.68,939.87,0.0,51.76,167.57,41.64
+patient:age,Deep-LocalCov + EUc (ours),76.39,12.98,529.54,0.0,43.36,167.57,41.64
+patient:age,"Deep-LocalCov + EUc, patient resampling",93.1,7.43,1278.18,0.0,71.33,167.57,41.64
+patient:age,"Deep-LocalCov + EUc, patient resampling, unit weights",92.13,6.94,1214.04,0.0,65.75,167.57,41.64
+patient:age,Deep-LocalCov + EUc-shrink,77.69,12.37,604.51,0.0,46.13,167.57,41.64
+patient:age,Deep-LocalCov + WCP (ours),83.63,11.49,919.98,0.12,55.65,167.57,41.64
+patient:age,"Deep-LocalCov + WCP, cross-fit ratio",79.51,23.3,1149.64,0.1,59.41,167.57,41.64
+patient:age,"Deep-LocalCov + WCP, randomized",83.39,11.53,903.73,0.06,55.11,167.57,41.64
+patient:age,Deep-LocalCov + WCP-max,88.51,9.76,1197.58,18.56,64.81,167.57,41.64
+patient:age,"Deep-LocalCov + WCP-max, clipped 99%",82.55,8.6,873.84,0.0,49.38,167.57,41.64
+patient:age,"Deep-LocalCov + WCP-max, cross-fit ratio",97.35,6.34,inf,81.63,91.52,167.57,41.64
+patient:random,Deep-LocalCov,88.39,8.34,1146.46,0.0,55.21,270.97,71.75
+patient:random,Deep-LocalCov + EUc (ours),83.82,11.38,714.99,0.0,51.61,270.97,71.75
+patient:random,"Deep-LocalCov + EUc, patient resampling",94.64,6.37,1713.04,0.0,74.63,270.97,71.75
+patient:random,"Deep-LocalCov + EUc, patient resampling, unit weights",94.03,6.47,1541.7,0.0,71.67,270.97,71.75
+patient:random,Deep-LocalCov + EUc-shrink,85.26,10.81,855.46,0.0,54.21,270.97,71.75
+patient:random,Deep-LocalCov + WCP (ours),89.22,9.54,1177.64,0.83,60.8,270.97,71.75
+patient:random,"Deep-LocalCov + WCP, cross-fit ratio",86.76,18.52,1531.04,0.78,65.94,270.97,71.75
+patient:random,"Deep-LocalCov + WCP, randomized",88.95,9.59,1163.95,0.54,59.74,270.97,71.75
+patient:random,Deep-LocalCov + WCP-max,91.7,8.15,1412.32,13.79,67.37,270.97,71.75
+patient:random,"Deep-LocalCov + WCP-max, clipped 99%",88.29,8.2,1129.06,0.0,54.79,270.97,71.75
+patient:random,"Deep-LocalCov + WCP-max, cross-fit ratio",97.2,5.62,inf,65.92,88.52,270.97,71.75
+patient:sex,Deep-LocalCov,88.08,6.44,1018.02,0.0,43.55,19.24,12.18
+patient:sex,Deep-LocalCov + EUc (ours),90.59,13.72,24973.68,0.0,70.23,19.24,12.18
+patient:sex,"Deep-LocalCov + EUc, patient resampling",97.29,4.44,78562.61,0.0,82.48,19.24,12.18
+patient:sex,"Deep-LocalCov + EUc, patient resampling, unit weights",94.36,4.36,1428.24,0.0,64.49,19.24,12.18
+patient:sex,Deep-LocalCov + EUc-shrink,92.02,11.84,21956.65,0.0,71.92,19.24,12.18
+patient:sex,Deep-LocalCov + WCP (ours),91.11,14.57,1929.07,10.77,72.91,19.24,12.18
+patient:sex,"Deep-LocalCov + WCP, cross-fit ratio",88.68,17.69,2326.69,8.72,70.92,19.24,12.18
+patient:sex,"Deep-LocalCov + WCP, randomized",89.95,15.11,1801.76,7.57,70.17,19.24,12.18
+patient:sex,Deep-LocalCov + WCP-max,99.19,2.7,inf,83.15,95.63,19.24,12.18
+patient:sex,"Deep-LocalCov + WCP-max, clipped 99%",91.82,7.12,1549.38,0.67,55.71,19.24,12.18
+patient:sex,"Deep-LocalCov + WCP-max, cross-fit ratio",99.53,1.9,inf,90.37,97.41,19.24,12.18
+tilt:0,Deep-LocalCov,90.01,1.63,347.92,0.0,70.96,484.54,381.6
+tilt:0,Deep-LocalCov + EUc (ours),90.87,2.29,382.0,0.0,72.7,484.54,381.6
+tilt:0,Deep-LocalCov + EUc-shrink,90.74,2.36,368.01,0.0,72.62,484.54,381.6
+tilt:0,Deep-LocalCov + WCP (ours),90.15,1.65,350.3,0.0,71.18,484.54,381.6
+tilt:0,"Deep-LocalCov + WCP, cross-fit ratio",91.36,3.15,368.12,0.01,74.07,484.54,381.6
+tilt:0,"Deep-LocalCov + WCP, randomized",90.05,1.66,348.45,0.0,71.02,484.54,381.6
+tilt:0,Deep-LocalCov + WCP-max,90.4,1.68,354.55,0.0,71.58,484.54,381.6
+tilt:0,"Deep-LocalCov + WCP-max, clipped 99%",90.15,1.63,350.6,0.0,71.18,484.54,381.6
+tilt:0,"Deep-LocalCov + WCP-max, cross-fit ratio",92.62,3.06,395.88,7.59,76.7,484.54,381.6
+tilt:4,Deep-LocalCov,88.06,2.06,348.65,0.0,62.17,248.77,148.57
+tilt:4,Deep-LocalCov + EUc (ours),91.42,2.92,504.59,0.0,70.29,248.77,148.57
+tilt:4,Deep-LocalCov + EUc-shrink,91.42,3.07,470.79,0.0,70.24,248.77,148.57
+tilt:4,Deep-LocalCov + WCP (ours),91.1,2.79,415.51,0.14,69.01,248.77,148.57
+tilt:4,"Deep-LocalCov + WCP, cross-fit ratio",93.23,4.96,507.5,0.26,76.24,248.77,148.57
+tilt:4,"Deep-LocalCov + WCP, randomized",90.83,2.79,410.43,0.07,67.95,248.77,148.57
+tilt:4,Deep-LocalCov + WCP-max,92.75,3.05,470.63,0.49,72.38,248.77,148.57
+tilt:4,"Deep-LocalCov + WCP-max, clipped 99%",90.48,2.04,405.13,0.0,66.61,248.77,148.57
+tilt:4,"Deep-LocalCov + WCP-max, cross-fit ratio",95.83,3.61,960.27,24.26,83.11,248.77,148.57
+tilt:7,Deep-LocalCov,87.25,2.39,346.64,0.0,59.48,106.33,60.39
+tilt:7,Deep-LocalCov + EUc (ours),91.73,3.88,611.6,0.0,70.35,106.33,60.39
+tilt:7,Deep-LocalCov + EUc-shrink,92.11,4.28,575.77,0.0,71.53,106.33,60.39
+tilt:7,Deep-LocalCov + WCP (ours),92.87,4.46,493.43,0.47,74.49,106.33,60.39
+tilt:7,"Deep-LocalCov + WCP, cross-fit ratio",94.15,6.11,782.01,0.56,79.79,106.33,60.39
+tilt:7,"Deep-LocalCov + WCP, randomized",92.46,4.56,480.65,0.22,72.59,106.33,60.39
+tilt:7,Deep-LocalCov + WCP-max,95.7,3.68,732.02,14.45,82.14,106.33,60.39
+tilt:7,"Deep-LocalCov + WCP-max, clipped 99%",91.55,2.66,460.97,0.0,67.8,106.33,60.39
+tilt:7,"Deep-LocalCov + WCP-max, cross-fit ratio",97.73,3.08,inf,48.71,90.2,106.33,60.39

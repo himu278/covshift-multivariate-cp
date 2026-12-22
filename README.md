@@ -5,14 +5,10 @@ Code and results for the paper by Umma Hafsah Himu, Taiwo Michael Ayeni and Yich
 
 ![Coverage and region size under covariate shift](docs/fig_shift_curves.png)
 
-> **Status (December 2026).** The code in `src/`, `notebooks/`, `scripts/`, `hpc/` and `paper_scripts/` is the
-> version used for the revised manuscript: every experiment with 2000 replicates or splits, and new rows and
-> diagnostics (randomized weighted quantile, exact level of the weighted quantile, max-weight calibration,
-> logistic ratio with squared inputs and a likelihood-ratio test, Monte Carlo estimate of the heterogeneity
-> term, patient resampling with and without weights). The `results/` folder still holds the earlier
-> 1000-replicate run, made with the previous version of the code; the 2000-replicate results will be added
-> when the paper is published. `paper_scripts/` now expects the new result columns, so it reproduces the
-> revised paper only from the 2000-replicate results. To rerun: [`hpc/HPC_GUIDE.md`](hpc/HPC_GUIDE.md).
+> **Status (December 2026).** Code and results are those of the revised manuscript: every experiment with
+> 2000 replicates or splits, with the new rows and diagnostics (randomized weighted quantile, exact level of
+> the weighted quantile, max-weight calibration, logistic ratio with squared inputs and a likelihood-ratio test,
+> Monte Carlo estimate of the heterogeneity term, patient resampling with and without weights).
 
 A neural network estimates the conditional mean and the Cholesky factor of the conditional covariance of a
 multivariate response. Its whitened residual gives an elliptical conformal region whose centre, size and
@@ -33,7 +29,7 @@ energy-efficiency and temperature-forecast data, with 2000 replicates or splits 
 | `src/` | the methods: network (`deep.py`), conformal methods, density ratio and metrics (`cpshift.py`), OTCP and GRCP baselines (`otgeo.py`), synthetic designs (`scenarios.py`), experiment loops (`experiment.py`), stronger shifts (`shiftdiag.py`), timing (`timing.py`), chunked runs (`hpc.py`) |
 | `notebooks/` | one notebook per experiment (01–12), saved with their outputs |
 | `scripts/run_notebook.py` | runs a notebook without Jupyter, also in chunks of replications |
-| `hpc/` | SLURM scripts used to run the replications on a cluster |
+| `hpc/` | SLURM scripts used to run the 2000 replications on a cluster |
 | `results/` | all results: summary tables, figures and per-replication files (`*_all_reps.csv.gz`) |
 | `paper_scripts/` | `make_tables.py` and `make_figures.py`: every table, every result number and Figure 1 of the paper and Figures S1–S2 of the Supplementary Material, computed from `results/` |
 | `data/README.md` | where to download the three data sets |

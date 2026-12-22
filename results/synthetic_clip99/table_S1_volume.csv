@@ -1,14 +1,17 @@
 method,0.0,0.5,1.0,1.5
-SCP-L2-LR,14.72,14.72,14.72,14.72
-WCP-L2-LR,14.75,14.74,14.79,14.92
-EU,14.54,14.54,14.54,14.54
-EUc-LR,14.56,14.55,14.56,14.57
+SCP-L2-LR,14.75,14.75,14.75,14.75
+WCP-L2-LR,14.81,14.79,14.84,14.97
+EU,14.56,14.56,14.56,14.56
+EUc-LR,14.55,14.58,14.57,14.57
 OTCP,16.35,16.35,16.35,16.35
-GRCP,16.27,16.28,16.28,16.31
-Deep-LocalCov,19.42,18.93,17.44,15.37
-Deep-LocalCov + WCP (ours),19.53,19.67,19.93,19.81
-Deep-LocalCov + EUc (ours),19.29,19.43,19.41,18.89
-OTCP + WCP,16.42,16.56,16.66,17.1
-GRCP + WCP,16.38,16.53,16.78,17.22
-"Deep-LocalCov + WCP, oracle r",19.42,19.84,20.54,21.93
-"Deep-LocalCov + EUc, oracle r",19.21,19.52,19.94,19.8
+GRCP,16.33,16.32,16.32,16.34
+Deep-LocalCov,19.46,18.93,17.42,15.32
+Deep-LocalCov + WCP (ours),19.6,19.61,19.71,19.59
+Deep-LocalCov + EUc (ours),19.27,19.31,19.29,18.68
+OTCP + WCP,16.44,16.6,16.71,17.14
+GRCP + WCP,16.45,16.64,16.85,17.29
+"Deep-LocalCov + WCP, oracle r",19.46,19.78,20.3,21.7
+"Deep-LocalCov + EUc, oracle r",19.2,19.47,19.79,19.62
+Deep-LocalCov + WCP-max,19.63,19.95,20.61,21.03
+"Deep-LocalCov + WCP, randomized",19.49,19.49,19.47,19.02
+"Deep-LocalCov + WCP, randomized, oracle r",19.44,19.63,20.04,20.35

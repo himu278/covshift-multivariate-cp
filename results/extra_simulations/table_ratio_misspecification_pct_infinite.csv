@@ -1,11 +1,16 @@
 method,0.0,0.5,1.0,1.5
 Deep-LocalCov,0.0,0.0,0.0,0.0
 Deep-LocalCov + EUc (ours),0.0,0.0,0.0,0.0
+"Deep-LocalCov + EUc, oracle r",0.0,0.0,0.0,0.0
+"Deep-LocalCov + EUc, quadratic ratio",0.0,0.0,0.0,0.0
 Deep-LocalCov + EUc-shrink,0.0,0.0,0.0,0.0
 Deep-LocalCov + WCP (ours),0.0,0.0,0.0,0.0
 "Deep-LocalCov + WCP, cross-fit ratio",0.0,0.0,0.0,0.0
-"Deep-LocalCov + WCP, oracle r",0.0,0.05,1.87,6.99
+"Deep-LocalCov + WCP, oracle r",0.0,0.05,1.87,7.04
+"Deep-LocalCov + WCP, quadratic ratio",0.0,0.06,1.97,7.16
+"Deep-LocalCov + WCP, randomized",0.0,0.0,0.0,0.0
+"Deep-LocalCov + WCP, randomized, oracle r",0.0,0.01,0.98,4.38
 Deep-LocalCov + WCP-max,0.0,0.0,0.0,0.0
 "Deep-LocalCov + WCP-max, clipped 99%",0.0,0.0,0.0,0.0
 "Deep-LocalCov + WCP-max, cross-fit ratio",0.0,0.0,0.0,0.0
-"Deep-LocalCov + WCP-max, oracle r",0.0,0.15,7.48,23.66
+"Deep-LocalCov + WCP-max, oracle r",0.0,0.2,7.09,22.81

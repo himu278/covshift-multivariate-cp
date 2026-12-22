@@ -1,13 +1,8 @@
 # How to reproduce the results of the paper
 
-> **Status (December 2026).** The code in `src/`, `notebooks/`, `scripts/`, `hpc/` and `paper_scripts/` is the
-> version used for the revised manuscript: every experiment with 2000 replicates or splits, and new rows and
-> diagnostics (randomized weighted quantile, exact level of the weighted quantile, max-weight calibration,
-> logistic ratio with squared inputs and a likelihood-ratio test, Monte Carlo estimate of the heterogeneity
-> term, patient resampling with and without weights). The `results/` folder still holds the earlier
-> 1000-replicate run, made with the previous version of the code; the 2000-replicate results will be added
-> when the paper is published. `paper_scripts/` now expects the new result columns, so it reproduces the
-> revised paper only from the 2000-replicate results. To rerun: [`hpc/HPC_GUIDE.md`](hpc/HPC_GUIDE.md).
+> **Status (December 2026).** Code and results are those of the revised manuscript: every experiment with
+> 2000 replicates or splits. `paper_scripts/make_tables.py` reproduces every table and result number of the
+> revised paper from `results/`.
 
 This file lists every step, in order, from an empty computer to every table, result number and figure of
 the paper. Steps 1–4 set up the code and data. Step 5 runs the experiments. Steps 6–7 turn the results
@@ -17,7 +12,7 @@ minutes; Steps 6–7 run directly from the stored results in about a minute.
 ```
 covshift-multivariate-cp/
 ├── src/  notebooks/  scripts/  hpc/  data/
-├── results/            results of every experiment (1000 replicates/splits): summary tables, figures,
+├── results/            results of every experiment (2000 replicates/splits): summary tables, figures,
 │                       and the per-replication files *_all_reps.csv.gz
 └── paper_scripts/      Steps 6–7: make_tables.py and make_figures.py
 ```
@@ -98,32 +93,33 @@ notebook's settings cell, or use `--set` (Step 5b).
 
 **Step 5a — on a laptop (20 splits).** Run all cells of each notebook with `QUICK = False`. Each
 notebook uses 20 random splits by default (`N_REPS = 20`) and takes about 1–2 hours on an RTX A2000
-laptop GPU. Replications 0–19 give the same numbers as replications 0–19 of the 1000-split run.
+laptop GPU. For the methods without a network, replications 0–19 give the same numbers as replications 0–19 of the cluster run.
 
-**Step 5b — the reported results (1000 replicates/splits, on a cluster).** The paper uses 1000 random splits
+**Step 5b — the reported results (2000 replicates/splits, on a cluster).** The paper uses 2000 random splits
 per experiment. These were run on the CPU nodes of the ARCTIC high-performance computing cluster at
-Georgia State University with a SLURM job array: every experiment is split into 100 chunks of 10
+Georgia State University with a SLURM job array: every experiment is split into 200 chunks of 10
 replications, and replication r always uses its own seed, so it gives the same result in any chunk.
 The 14 runs (notebooks 01–10 and 12, including the `RATIO_CLIP` and `GROUPED_CAL` variants) are
 listed in `hpc/experiments.txt`. The full guide is `hpc/HPC_GUIDE.md`; in short:
 
 ```bash
-bash hpc/submit.sh          # submits 14 job arrays of 100 tasks
-bash hpc/status.sh          # shows finished chunks (100 / 100 when done)
+export N_REPS=2000          # the scripts default to 1000
+bash hpc/submit.sh          # submits 14 job arrays of 200 tasks
+bash hpc/status.sh          # shows finished chunks (200 / 200 when done)
 bash hpc/collect.sh         # combines the chunks and writes all summary tables and figures
 ```
 
 One notebook can also be run in chunks by hand:
 
 ```bash
-python scripts/run_notebook.py notebooks/06_weighted_baselines.ipynb --n-reps 1000 --mode chunk --start 0 --end 10
-python scripts/run_notebook.py notebooks/06_weighted_baselines.ipynb --n-reps 1000 --mode collect
-python scripts/run_notebook.py notebooks/03_synthetic.ipynb --set RATIO_CLIP=0.99 --n-reps 1000 --mode collect
+python scripts/run_notebook.py notebooks/06_weighted_baselines.ipynb --n-reps 2000 --mode chunk --start 0 --end 10
+python scripts/run_notebook.py notebooks/06_weighted_baselines.ipynb --n-reps 2000 --mode collect
+python scripts/run_notebook.py notebooks/03_synthetic.ipynb --set RATIO_CLIP=0.99 --n-reps 2000 --mode collect
 ```
 
 The CPU nodes differ in hardware, so the network methods are not bit-identical replicate by replicate
-across nodes; summary numbers differ by at most 0.03 coverage points. The linear methods are identical.
-All results of the 1000-split run are already in `results/`, including the per-replication files
+across nodes; summary numbers differ slightly. The linear methods are identical.
+All results of the 2000-split run are already in `results/`, including the per-replication files
 (stored compressed as `*_all_reps.csv.gz`), so **Steps 6–7 can be run directly, without Step 5**.
 
 ## Step 6. Make the tables and result numbers
@@ -134,7 +130,7 @@ python paper_scripts/make_tables.py    # reads results/, writes paper_scripts/ge
 
 It writes the body of every table (`generated/tab_*.tex`) and every result number quoted in the text
 (`generated/numbers.tex`, one LaTeX macro per number), so no result in the paper is typed by hand. It stops
-with an error if an experiment does not have all 1000 replications. The computing times of Table S9 (Supplementary Material) come from
+with an error if an experiment does not have the same number of replications as the others. The computing times of Table S9 (Supplementary Material) come from
 `results/compute_time/` (notebook 11).
 
 ## Step 7. Make the figures
