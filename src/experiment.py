@@ -170,7 +170,7 @@ class FittedMethods:
             if ratio_inputs is not None:
                 r_b = cp.fit_density_ratio_ebal(*ratio_inputs)
                 res[WCP_EBAL] = cp.deep_weighted(self.cal, test, a, net.ys, r_b(self.Xc), r_b(Xte))
-                res[WCP_EBAL]['diag'] = dict(ess_ebal=cp.ess(r_b(self.Xc)))
+                res[WCP_EBAL]['diag'] = dict(ess_ebal=cp.ess(r_b(self.Xc)), ebal_imbalance=r_b.imbalance)
         return res
 
     def _extras(self, res, test, Xte, r_fn, oracle_r, u, stream):
@@ -677,8 +677,8 @@ def _synthetic_variant_results(net, Xtr, Ytr, Xu, Xte, Yte, cfg, r_hat, rng, ora
         res[WCP_EBAL_QUAD] = cp.deep_weighted(cal, test, a, ys, r_bq(Xc), r_bq(Xte))
         res[EUC_EBAL_QUAD] = cp.deep_euc(cal, test, a, ys, r_bq(Xc), cfg['B'],
                                          cp.extra_rng(stream[0], 'ebal_quad', *stream[1:]))
-        res[WCP_EBAL]['diag'] = dict(ess_ebal=cp.ess(r_b(Xc)))
-        res[WCP_EBAL_QUAD]['diag'] = dict(ess_ebal=cp.ess(r_bq(Xc)))
+        res[WCP_EBAL]['diag'] = dict(ess_ebal=cp.ess(r_b(Xc)), ebal_imbalance=r_b.imbalance)
+        res[WCP_EBAL_QUAD]['diag'] = dict(ess_ebal=cp.ess(r_bq(Xc)), ebal_imbalance=r_bq.imbalance)
         if wrong_r is not None:
             rw_c, rw_t = wrong_r(Xc), wrong_r(Xte)
             res[WCP + WRONG_R] = cp.deep_weighted(cal, test, a, ys, rw_c, rw_t)

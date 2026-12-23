@@ -289,7 +289,8 @@ def fit_density_ratio_ebal(X_tr, X_te, quad=False, ridge=1e-4, max_iter=200):
     the log-linear (log-quadratic) one of fit_density_ratio; only the estimating equation differs (moment
     matching instead of logistic likelihood). g minimizes the convex function
     log mean_i exp{g^T (phi_i - m_te)} + ridge |g|^2 / 2 (damped Newton steps); the small ridge keeps g
-    finite when the two samples are separable. r is normalized to mean 1 over the training inputs."""
+    finite when the two samples are separable. r is normalized to mean 1 over the training inputs; r.imbalance
+    is the balance that was reached (see below)."""
     mu, sd = X_tr.mean(0), X_tr.std(0) + 1e-12
 
     def base(X):
@@ -328,7 +329,15 @@ def fit_density_ratio_ebal(X_tr, X_te, quad=False, ridge=1e-4, max_iter=200):
         f = f_new
     e = P @ g
     c = e.max() + np.log(np.mean(np.exp(e - e.max())))
-    return lambda X: np.exp(np.clip(phi(X) @ g - c, -30, 30))
+
+    def r(X):
+        return np.exp(np.clip(phi(X) @ g - c, -30, 30))
+    # largest remaining difference between the weighted training mean and the test mean of a balanced
+    # function, in training standard deviations: near 0 when balance was reached; large when it cannot be
+    # reached (test mean outside the range of the training inputs), in which case the weights are degenerate
+    w = r(X_tr)
+    r.imbalance = float(np.max(np.abs((w[:, None] * D).sum(0) / w.sum())))
+    return r
 
 
 def ratio_loglik(r_fn, X_tr, X_te):

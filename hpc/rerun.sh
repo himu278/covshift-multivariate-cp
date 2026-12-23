@@ -6,6 +6,7 @@
 #   bash hpc/rerun.sh submit    # 4. submit every chunk that is not finished
 #   bash hpc/rerun.sh status    # 5. progress; if tasks failed, step 4 again submits only what is missing
 #   bash hpc/rerun.sh collect   # 6. combine the chunks and pack results_5000.tar.gz
+#   bash hpc/rerun.sh auto      # steps 4-5 repeated until every chunk is finished (see below)
 # Two shortcuts:  bash hpc/rerun.sh start = steps 1 and 2;   bash hpc/rerun.sh go = step 3 and, if its
 # verdict is OK, step 4.
 set -euo pipefail
@@ -101,6 +102,30 @@ PY
     ls -lh "results_${N_REPS}.tar.gz"
     echo "collect: OK. Download results_${N_REPS}.tar.gz"
     ;;
+  auto)
+    # Keep submitting until every chunk is finished: for a scheduler that does not accept all tasks at once.
+    #   nohup bash hpc/rerun.sh auto > logs/auto.txt 2>&1 &
+    # It stops when all chunks are finished, or when nothing was running and nothing new finished in three
+    # rounds in a row (then chunks are failing: look at 'bash hpc/rerun.sh status').
+    [ -d "$BACKUP/results" ] || { echo "!! first: bash hpc/rerun.sh prepare"; exit 1; }
+    finished() { ls results/_chunks_done/*"__n${N_REPS}__"*.done 2>/dev/null | wc -l; }
+    idle=0; last=-1
+    for round in $(seq 1 "${AUTO_ROUNDS:-600}"); do
+      now=$(finished); q=$(in_queue)
+      echo "$(date '+%F %T') round $round: $now chunks finished, $q tasks in the queue"
+      if ! bash hpc/status.sh | awk '{ if ($2 != $4) bad = 1 } END { exit !bad }'; then
+        echo "auto: all chunks are finished. Next: bash hpc/rerun.sh collect"; exit 0
+      fi
+      if [ "$q" -eq 0 ] && [ "$now" -eq "$last" ]; then idle=$(( idle + 1 )); else idle=0; fi
+      if [ "$idle" -ge 3 ]; then
+        echo "auto: stopped, chunks are failing again and again. Look at: bash hpc/rerun.sh status"; exit 1
+      fi
+      last=$now
+      bash hpc/submit.sh > logs/auto_submit_last.txt 2>&1 || true
+      tail -2 logs/auto_submit_last.txt
+      sleep "${AUTO_SLEEP:-900}"
+    done
+    ;;
   start)
     bash hpc/rerun.sh prepare
     bash hpc/rerun.sh test
@@ -115,6 +140,6 @@ PY
     fi
     ;;
   *)
-    sed -n '2,10p' "$0"
+    sed -n '2,11p' "$0"
     ;;
 esac
