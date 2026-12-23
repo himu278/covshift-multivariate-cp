@@ -4,7 +4,7 @@
 #   sbatch --array=0-99 hpc/job.sbatch notebooks/06_weighted_baselines.ipynb ""
 #
 # >>> Fill in the two lines marked FILL IN with the values GSU Research Computing gives you. <<<
-#SBATCH --job-name=cp2000
+#SBATCH --job-name=cp5000
 #SBATCH --partition=FILL_IN_PARTITION
 #SBATCH --account=FILL_IN_ACCOUNT_OR_DELETE_THIS_LINE
 #SBATCH --cpus-per-task=4
@@ -18,7 +18,7 @@ source "$HOME/cpenv/bin/activate"          # the Python environment made in HPC_
 
 NB="$1"
 SETS="${2:-}"
-N_REPS="${N_REPS:-2000}"
+N_REPS="${N_REPS:-5000}"
 CHUNK="${CHUNK:-10}"
 START=$(( SLURM_ARRAY_TASK_ID * CHUNK ))
 END=$(( START + CHUNK ))

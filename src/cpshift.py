@@ -85,7 +85,8 @@ def weighted_quantile_maxw(scores, w_cal, w_test, alpha):
 # random number needed by a quantity added here comes from extra_rng(), a generator of its own, never
 # from a generator used by the earlier methods, so the earlier rows of every result file stay the same.
 # ----------------------------------------------------------------------------------------------
-EXTRA_STREAMS = dict(randomized=9101, patient=9102, patient_unit=9103, quad=9104, euc_oracle=9105, het=9106)
+EXTRA_STREAMS = dict(randomized=9101, patient=9102, patient_unit=9103, quad=9104, euc_oracle=9105, het=9106,
+                     ebal_quad=9107)
 
 
 def extra_rng(seed, name, *ids):
@@ -136,6 +137,35 @@ def ess(w):
     """Effective sample size (sum w)^2 / sum w^2 of a weight vector."""
     w = np.asarray(w, float)
     return w.sum() ** 2 / (w ** 2).sum()
+
+def score_ratio(s, thr):
+    """rho = score / threshold for every test point (0 when the region is unbounded). A test point is covered
+    exactly when rho <= 1; used by matched_coverage."""
+    s = np.asarray(s, float)
+    thr = np.broadcast_to(np.asarray(thr, float), s.shape)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        rho = np.where(np.isfinite(thr), s / thr, 0.0)
+    return np.where(np.isnan(rho), np.inf, rho)
+
+
+def matched_coverage(rho, level):
+    """Coverage indicators after all thresholds of one method are multiplied by one common factor, chosen
+    so that the coverage on this test set is the smallest value >= level (a diagnostic that uses the test
+    responses: it puts methods at the same marginal coverage before a conditional measure is compared)."""
+    rho = np.asarray(rho, float)
+    k = int(math.ceil(level * len(rho)))
+    lam = np.sort(rho)[k - 1]
+    return rho <= lam
+
+
+def group_coverage(covered, groups, low=0.8):
+    """Coverage per group (patient) of the test records, in %: smallest and median group coverage, share of
+    groups with coverage below `low`, and the number of groups."""
+    covered = np.asarray(covered, float)
+    cov = np.array([covered[groups == g].mean() for g in np.unique(groups)])
+    return dict(pat_cov_min=100 * float(cov.min()), pat_cov_median=100 * float(np.median(cov)),
+                pct_pat_below_80=100 * float(np.mean(cov < low)), n_pat_test=len(cov))
+
 
 def ols_fit(X, Y):
     A = np.hstack([np.ones((len(X), 1)), X])
@@ -250,6 +280,55 @@ def fit_density_ratio_quad(X_tr, X_te, ridge=1e-4):
         return np.hstack([X, X ** 2])
     r = fit_density_ratio(aug(X_tr), aug(X_te), ridge=ridge)
     return lambda X: r(aug(X))
+
+
+def fit_density_ratio_ebal(X_tr, X_te, quad=False, ridge=1e-4, max_iter=200):
+    """Balancing weights by exponential tilting (entropy balancing, Hainmueller 2012): r(x) is proportional
+    to exp(g^T phi(x)), with g chosen so that the weighted mean of phi over the training inputs equals the
+    mean of phi over the test inputs; phi(x) = standardized x, and its squares if quad=True. The model is
+    the log-linear (log-quadratic) one of fit_density_ratio; only the estimating equation differs (moment
+    matching instead of logistic likelihood). g minimizes the convex function
+    log mean_i exp{g^T (phi_i - m_te)} + ridge |g|^2 / 2 (damped Newton steps); the small ridge keeps g
+    finite when the two samples are separable. r is normalized to mean 1 over the training inputs."""
+    mu, sd = X_tr.mean(0), X_tr.std(0) + 1e-12
+
+    def base(X):
+        Z = (X - mu) / sd
+        return np.hstack([Z, Z ** 2]) if quad else Z
+    P0 = base(X_tr)
+    m2, s2 = P0.mean(0), P0.std(0) + 1e-12
+
+    def phi(X):
+        return (base(X) - m2) / s2
+    P = phi(X_tr)
+    D = P - phi(X_te).mean(0)
+
+    def obj(g):
+        e = D @ g
+        m = e.max()
+        return m + np.log(np.mean(np.exp(e - m))) + 0.5 * ridge * g @ g
+    g = np.zeros(P.shape[1])
+    f = obj(g)
+    for _ in range(max_iter):
+        e = D @ g
+        w = np.exp(e - e.max())
+        w /= w.sum()
+        grad = D.T @ w + ridge * g
+        Dc = D - w @ D
+        H = (Dc * w[:, None]).T @ Dc + ridge * np.eye(len(g))
+        step = np.linalg.solve(H, grad)
+        t_ = 1.0
+        while t_ > 1e-8 and obj(g - t_ * step) > f - 1e-4 * t_ * grad @ step:
+            t_ /= 2
+        g = g - t_ * step
+        f_new = obj(g)
+        if f - f_new < 1e-12:
+            f = f_new
+            break
+        f = f_new
+    e = P @ g
+    c = e.max() + np.log(np.mean(np.exp(e - e.max())))
+    return lambda X: np.exp(np.clip(phi(X) @ g - c, -30, 30))
 
 
 def ratio_loglik(r_fn, X_tr, X_te):
@@ -416,7 +495,7 @@ class SplitL2LR:
     def _out(self, Xte, Yte, thr):
         s = np.linalg.norm(Yte - ols_predict(self.beta, Xte), axis=1)
         thr = np.broadcast_to(thr, s.shape)
-        return dict(covered=s <= thr, vol=unit_ball_volume(self.q) * thr ** self.q)
+        return dict(covered=s <= thr, vol=unit_ball_volume(self.q) * thr ** self.q, rho=score_ratio(s, thr))
 
     def unweighted(self, Xte, Yte, alpha):
         return self._out(Xte, Yte, split_quantile(self.sc, alpha))
@@ -464,7 +543,7 @@ class EUJackknife:
     def predict(self, Xte, Yte):
         s = eur_score(self.f, Yte, Xte)
         return dict(covered=s <= self.t,
-                    vol=np.full(len(s), ellipsoid_volume(self.t, self.f['Syyx'])))
+                    vol=np.full(len(s), ellipsoid_volume(self.t, self.f['Syyx'])), rho=score_ratio(s, self.t))
 
 
 # --- Euclidean likelihood under covariate shift ([GL] Eq. 8 and Algorithm 2) -----------------------
@@ -547,7 +626,8 @@ class EUcLR:
     def predict(self, Xte, Yte):
         D = self.ebar - (Yte - ols_predict(self.beta, Xte))
         s = quad(D, np.linalg.inv(self.S))
-        return dict(covered=s <= self.t, vol=np.full(len(s), ellipsoid_volume(self.t, self.S)))
+        return dict(covered=s <= self.t, vol=np.full(len(s), ellipsoid_volume(self.t, self.S)),
+                    rho=score_ratio(s, self.t))
 
 
 # ----------------------------------------------------------------------------------------------
@@ -595,7 +675,7 @@ def deep_split(cal, test, alpha, yscale):
     thr = split_quantile(s_c, alpha)
     s_t = (whiten(test['mu'], test['L'], test['Y']) ** 2).sum(1)
     vol = unit_ball_volume(q) * thr ** (q / 2) * det_L(test['L']) * np.prod(yscale)
-    return dict(covered=s_t <= thr, vol=vol)
+    return dict(covered=s_t <= thr, vol=vol, rho=score_ratio(s_t, thr))
 
 
 def deep_weighted(cal, test, alpha, yscale, r_cal, r_test, max_weight=False):
@@ -606,7 +686,7 @@ def deep_weighted(cal, test, alpha, yscale, r_cal, r_test, max_weight=False):
     thr = (weighted_quantile_maxw if max_weight else weighted_quantile_inf)(s_c, r_cal, r_test, alpha)
     s_t = (whiten(test['mu'], test['L'], test['Y']) ** 2).sum(1)
     vol = unit_ball_volume(q) * thr ** (q / 2) * det_L(test['L']) * np.prod(yscale)
-    return dict(covered=s_t <= thr, vol=vol)
+    return dict(covered=s_t <= thr, vol=vol, rho=score_ratio(s_t, thr))
 
 
 def deep_weighted_randomized(cal, test, alpha, yscale, r_cal, r_test, u):
@@ -683,7 +763,7 @@ def deep_euc(cal, test, alpha, yscale, r_cal, B, rng, scheme='text', shrink=0.0,
     V = whiten_rule(test['mu'], test['L'], test['Y'], whitening)
     s = quad(ubar - V, np.linalg.inv(S))
     vol = unit_ball_volume(q) * thr ** (q / 2) * math.sqrt(np.linalg.det(S)) * det_L(test['L']) * np.prod(yscale)
-    return dict(covered=s <= thr, vol=vol)
+    return dict(covered=s <= thr, vol=vol, rho=score_ratio(s, thr))
 
 
 # ----------------------------------------------------------------------------------------------

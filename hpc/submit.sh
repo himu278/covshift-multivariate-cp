@@ -1,5 +1,5 @@
 #!/bin/bash
-# Submit every experiment in hpc/experiments.txt as one job array (default: 1000 replications, 10 per task).
+# Submit every experiment in hpc/experiments.txt as one job array (default: 5000 replications, 10 per task).
 #   bash hpc/submit.sh                      # all experiments
 #   bash hpc/submit.sh weighted_baselines   # only the experiments named
 #   ARRAY=0 bash hpc/submit.sh              # only chunk 0 of each experiment (a test); ARRAY=0-9 also works
@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p logs
-N_REPS="${N_REPS:-2000}"
+N_REPS="${N_REPS:-5000}"
 CHUNK="${CHUNK:-10}"
 LAST=$(( (N_REPS + CHUNK - 1) / CHUNK - 1 ))
 LO=0; HI=$LAST

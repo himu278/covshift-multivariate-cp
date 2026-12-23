@@ -1,17 +1,17 @@
 #!/bin/bash
-# The 2000-replication run on the cluster, one step at a time (see HPC_GUIDE.md, last section):
-#   bash hpc/rerun.sh prepare   # 1. put the 1000-replication results, chunks and logs aside; check the set-up
+# The 5000-replication run on the cluster, one step at a time (see HPC_GUIDE.md, last section):
+#   bash hpc/rerun.sh prepare   # 1. put the 2000-replication results, chunks and logs aside; check the set-up
 #   bash hpc/rerun.sh test      # 2. submit replications 0-9 of every experiment (14 jobs)
-#   bash hpc/rerun.sh check     # 3. when they have finished: compare them with the 1000-replication results
+#   bash hpc/rerun.sh check     # 3. when they have finished: compare them with the 2000-replication results
 #   bash hpc/rerun.sh submit    # 4. submit every chunk that is not finished
 #   bash hpc/rerun.sh status    # 5. progress; if tasks failed, step 4 again submits only what is missing
-#   bash hpc/rerun.sh collect   # 6. combine the chunks and pack results_2000.zip
+#   bash hpc/rerun.sh collect   # 6. combine the chunks and pack results_5000.tar.gz
 # Two shortcuts:  bash hpc/rerun.sh start = steps 1 and 2;   bash hpc/rerun.sh go = step 3 and, if its
 # verdict is OK, step 4.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export N_REPS="${N_REPS:-2000}" CHUNK="${CHUNK:-10}"
-BACKUP="backup_1000"
+export N_REPS="${N_REPS:-5000}" CHUNK="${CHUNK:-10}"
+BACKUP="${BACKUP:-backup_2000}"
 me="${USER:-$(id -un)}"
 in_queue() { squeue -u "$me" -h -o '%j' 2>/dev/null | grep -c '^cp_' || true; }
 started() { ls results/_chunks_done/*"__n${N_REPS}__"*.done >/dev/null 2>&1; }
@@ -20,7 +20,7 @@ case "${1:-}" in
   prepare)
     if grep -q "FILL_IN" hpc/job.sbatch; then
       echo "!! hpc/job.sbatch contains the placeholders FILL_IN_...: it is not the file used for the"
-      echo "!! 1000-replication run (partition, account, environment). Put that file back first."
+      echo "!! earlier runs (partition, account, environment). Put that file back first."
       exit 1
     fi
     n=$(in_queue)
@@ -93,11 +93,13 @@ PY
       exit 1
     fi
     bash hpc/collect.sh
-    rm -f "results_${N_REPS}.zip"
-    zip -q -r "results_${N_REPS}.zip" results logs/check_rerun.txt logs/collect_*.txt \
-        -x 'results/*_chunks/*' 'results/_chunks_done/*'
-    ls -lh "results_${N_REPS}.zip"
-    echo "collect: OK. Download results_${N_REPS}.zip"
+    # the per-replication files are large (GitHub accepts at most 100 MB per file): keep them compressed
+    find results -maxdepth 2 -name '*all_reps*.csv' -not -path '*_chunks*' -exec gzip -f {} +
+    rm -f "results_${N_REPS}.tar.gz"
+    tar -czf "results_${N_REPS}.tar.gz" --exclude='*_chunks' --exclude='_chunks_done' results \
+        $(ls logs/check_rerun.txt logs/collect_*.txt 2>/dev/null)
+    ls -lh "results_${N_REPS}.tar.gz"
+    echo "collect: OK. Download results_${N_REPS}.tar.gz"
     ;;
   start)
     bash hpc/rerun.sh prepare

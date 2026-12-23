@@ -14,6 +14,11 @@ Code and results for the paper by Umma Hafsah Himu, Taiwo Michael Ayeni and Yich
 > scenario draws at shift c = 0 the same random stream as the training data. It is fixed in the code; the results
 > of notebooks 09 (`results/theory_checks`) and 10 (`results/extra_simulations`) were produced before the fix and
 > will be replaced after they are rerun. All other results are unaffected.
+>
+> **Note (23 December 2026).** The code is prepared for a run with 5000 replicates that adds further rows and
+> diagnostics (coverage per patient, worst-slab coverage at equal marginal coverage, equal calibration sizes,
+> a tilting shift with separate training and test patients, an oracle score, balancing weights). The files in
+> `results/` are still those of the 2000-replicate run and will be replaced when the new run has finished.
 
 A neural network estimates the conditional mean and the Cholesky factor of the conditional covariance of a
 multivariate response. Its whitened residual gives an elliptical conformal region whose centre, size and

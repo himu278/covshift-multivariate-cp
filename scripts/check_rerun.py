@@ -1,6 +1,6 @@
 """Check the first chunk of a rerun against the collected results of the earlier run.
 
-  python scripts/check_rerun.py --n-reps 2000 --chunk 10 --ref backup_1000/results
+  python scripts/check_rerun.py --n-reps 5000 --chunk 10 --ref backup_2000/results
 
 For every experiment in hpc/experiments.txt the per-replication files of chunk 0 (replications 0-9) are
 compared, replication by replication, with the same replications of the earlier run:
@@ -62,9 +62,12 @@ def keyed(df, keys):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--n-reps', type=int, default=2000)
+    p.add_argument('--n-reps', type=int, default=5000)
     p.add_argument('--chunk', type=int, default=10)
-    p.add_argument('--ref', default='backup_1000/results')
+    p.add_argument('--ref', default='backup_2000/results')
+    # files whose earlier rows are expected to change: the synthetic designs of notebooks 09 and 10 use new
+    # random numbers since the seed correction of December 22, 2026 (src/experiment.py, run_synthetic_variants)
+    p.add_argument('--changed', default='theory_checks/synthetic_all_reps.csv,extra_simulations/results_all_reps.csv')
     p.add_argument('--results', default='results')
     a = p.parse_args()
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -94,12 +97,18 @@ def main():
         name = f"{folder}/{os.path.basename(f)}"
         new = pd.read_csv(f)
         ref_path = os.path.join(a.ref, folder, os.path.basename(f))
+        if not os.path.exists(ref_path) and os.path.exists(ref_path + '.gz'):
+            ref_path += '.gz'
         print(f"\n--- {name}: {len(new)} rows, replications {sorted(new.rep.unique())[0]}-{sorted(new.rep.unique())[-1]}")
         if not os.path.exists(ref_path):
             problems.append(f"{name}: no earlier file {ref_path}")
             print("    NO EARLIER FILE to compare with")
             continue
         old = pd.read_csv(ref_path)
+        if name in a.changed.split(','):
+            print('    earlier rows are expected to differ here (seed correction): not compared; the checks of the'
+                  ' added rows follow')
+            old = old.iloc[0:0]
         keys = [c for c in IDS if c in old.columns and c in new.columns]
         old, new_k = keyed(old[old.rep.isin(new.rep.unique())], keys), keyed(new, keys)
         if old.duplicated(keys).any() or new_k.duplicated(keys).any():
@@ -124,6 +133,9 @@ def main():
             if c == 'pct_infinite' or c == 'pct_inf':        # resampling regions are bounded; areas of the
                 rows = lin | (m.method.isin(WCP).to_numpy() & ~torch_ratio)   # network score: unbounded by the weights alone
             ok = same(m[c + '_old'], m[c + '_new'])
+            if c.startswith('volume'):     # areas from ill-conditioned least squares differ in the 3rd-4th digit
+                with np.errstate(invalid='ignore'):   # between CPU types (seen in the 2000-replication run)
+                    ok = ok | np.isclose(m[c + '_old'].astype(float), m[c + '_new'].astype(float), rtol=5e-3)
             n_anchor += int(rows.sum())
             bad_anchor += int((rows & ~ok).sum())
             for _, r in m[rows & ~ok].head(3).iterrows():

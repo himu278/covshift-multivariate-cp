@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p logs
 source hpc/env.sh
-N_REPS="${N_REPS:-2000}"
+N_REPS="${N_REPS:-5000}"
 failed=0
 while IFS='|' read -r name nb sets; do
   name=$(echo "$name" | xargs); nb=$(echo "$nb" | xargs); sets=$(echo "$sets" | xargs)
